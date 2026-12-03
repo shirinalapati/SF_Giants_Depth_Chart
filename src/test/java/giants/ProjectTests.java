@@ -302,11 +302,27 @@ public final class ProjectTests {
             check(post(client,base,"/api/number","{\"playerId\":642715,\"number\":null}")==400,"HTTP invalid number");
             check(post(client,base,"/api/reorder","{\"position\":\"LF\",\"ids\":[],\"expected\":[]}")==409,"HTTP stale order");
             check(client.send(HttpRequest.newBuilder(URI.create(base+"/db/giants.db")).GET().build(),HttpResponse.BodyHandlers.ofString()).statusCode()==404,"DB downloadable");
+            check(post(client,base,"/api/number","{\"playerId\":642715,\"number\":-1}","https://evil.example")==400,"Local cross-site change");
+            check(post(client,base,"/api/number","{\"playerId\":642715,\"number\":-1}","https://127.0.0.1:"+server.port())==400,"Local https origin");
+        }
+        // The hosted copy (--public) accepts its own address over https, and still refuses other sites.
+        try (WebServer hosted=new WebServer(database,root,"127.0.0.1",0,clock,true)) {
+            hosted.start();
+            String base="http://127.0.0.1:"+hosted.port();
+            HttpClient client=HttpClient.newHttpClient();
+            check(post(client,base,"/api/number","{\"playerId\":642715,\"number\":-1}","https://127.0.0.1:"+hosted.port())==200,"Hosted same-origin change");
+            check(post(client,base,"/api/number","{\"playerId\":642715,\"number\":-1}","https://evil.example")==400,"Hosted cross-site change");
+            check(post(client,base,"/api/number","{\"playerId\":642715,\"number\":-1}")==200,"Hosted change without Origin");
         }
     }
 
     private static int post(HttpClient client,String base,String path,String body) throws Exception {
         return client.send(HttpRequest.newBuilder(URI.create(base+path)).header("Content-Type","application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString()).statusCode();
+    }
+
+    private static int post(HttpClient client,String base,String path,String body,String origin) throws Exception {
+        return client.send(HttpRequest.newBuilder(URI.create(base+path)).header("Content-Type","application/json").header("Origin",origin)
             .POST(HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString()).statusCode();
     }
 }

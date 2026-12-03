@@ -22,12 +22,19 @@ final class WebServer implements AutoCloseable {
     private final Clock clock;
     private final HttpServer server;
     private final ExecutorService executor = Executors.newFixedThreadPool(4);
+    private final boolean hosted;
 
     WebServer(Database database, Path root, int port, Clock clock) throws IOException {
+        this(database, root, "127.0.0.1", port, clock, false);
+    }
+
+    /** hosted: deployed behind a public web address (see the Dockerfile) instead of 127.0.0.1. */
+    WebServer(Database database, Path root, String bindAddress, int port, Clock clock, boolean hosted) throws IOException {
         this.database = database;
         this.staticDirectory = root.resolve("static");
         this.clock = clock;
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        this.hosted = hosted;
+        server = HttpServer.create(new InetSocketAddress(bindAddress, port), 0);
         server.createContext("/", this::handle);
         server.setExecutor(executor);
     }
@@ -95,6 +102,14 @@ final class WebServer implements AutoCloseable {
     private void checkOrigin(HttpExchange exchange) {
         String origin = exchange.getRequestHeaders().getFirst("Origin");
         String host = exchange.getRequestHeaders().getFirst("Host");
+        if (hosted) {
+            // A hosted copy answers to its public name, usually over https. A browser
+            // change must still come from a page served at that same name.
+            if (host == null || (origin != null && !origin.equals("https://" + host) && !origin.equals("http://" + host))) {
+                throw new IllegalArgumentException("Open the application from its own address");
+            }
+            return;
+        }
         Set<String> hosts = Set.of("127.0.0.1:" + port(), "localhost:" + port());
         if (!hosts.contains(host) || (origin != null && !origin.equals("http://" + host))) {
             throw new IllegalArgumentException("Open the application from its local server address");
