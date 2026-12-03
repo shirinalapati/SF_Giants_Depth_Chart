@@ -11,6 +11,9 @@ import java.util.*;
 /** Integration tests use copies of the imported DB, never the user's saved DB. */
 public final class ProjectTests {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 1);
+    /** Test fixture: a future, non-IL60 placement for Willy Adames. */
+    private static final String PLANNED_PATERNITY = "INSERT INTO Inactive (PlayerID,Type,StartDate,EndDate,Description,EndEvent)"
+        + " VALUES (642715,'Paternity','2027-01-10','2027-01-13','Paternity leave','Expected return')";
     private static Path root;
     private static Path temporary;
     private static Path seed;
@@ -29,9 +32,44 @@ public final class ProjectTests {
     }
 
     private static void rejected(Database database, String text) throws Exception {
-        boolean rejected = false;
-        try { move(database, text); } catch (IllegalArgumentException expected) { rejected = true; }
-        check(rejected, "Invalid roster move was accepted");
+        rejected(database, text, "");
+    }
+
+    /** Expects the move to fail, and when a reason is given, for that reason. */
+    private static void rejected(Database database, String text, String reason) throws Exception {
+        String message = null;
+        try { move(database, text); } catch (IllegalArgumentException expected) { message = String.valueOf(expected.getMessage()); }
+        check(message != null, "Invalid roster move was accepted");
+        check(message.contains(reason), "Rejected for the wrong reason: " + message);
+    }
+
+    /**
+     * Tops the rosters up to the given counts with catalog players from outside the
+     * organization, so capacity tests do not depend on how full the CSV rosters are.
+     * Active additions also take a 40-man spot, exactly as in the application.
+     */
+    private static void fill(Database database, int active, int forty) throws Exception {
+        database.write(db -> {
+            List<Map<String, Object>> players = ChartRepository.players(db, TODAY);
+            long onActive = players.stream().filter(player -> Sql.flag(player, "On26")).count();
+            long onForty = players.stream().filter(player -> Sql.flag(player, "On40")).count();
+            List<Integer> spare = Sql.rows(db, """
+                SELECT PlayerID FROM AllPlayers
+                WHERE PlayerID NOT IN (SELECT PlayerID FROM SFGiants)
+                  AND PlayerID NOT IN (SELECT PlayerID FROM Inactive)
+                  AND PlayerID NOT IN (699060, 671096)
+                ORDER BY PlayerID LIMIT 40
+                """).stream().map(row -> ((Number) row.get("PlayerID")).intValue()).toList();
+            int next = 0;
+            for (; onActive < active; onActive++, onForty++) {
+                Sql.update(db, "INSERT INTO SFGiants (PlayerID,JerseyNumber,On26,On40,MiLB) VALUES (?,-1,1,1,0)", spare.get(next++));
+            }
+            for (; onForty < forty; onForty++) {
+                Sql.update(db, "INSERT INTO SFGiants (PlayerID,JerseyNumber,On26,On40,MiLB) VALUES (?,-1,0,1,1)", spare.get(next++));
+            }
+            RosterService.checkCapacity(db, TODAY);
+            return null;
+        });
     }
 
     private static void test(String name, Test test) throws Exception {
@@ -49,9 +87,11 @@ public final class ProjectTests {
         new Database(seed).initialize(root);
         try {
             test("All five CSVs import exactly, with no NULL or empty fields", database -> database.read(db -> {
-                Map<String, Integer> expected = Map.of("AllPlayers",7869,"Positions",15,"SFGiants",39,"SFDepth",54,"Inactive",61);
                 for (String table : CsvData.COLUMNS.keySet()) {
-                    check(Sql.number(db, "SELECT count(*) FROM " + table) == expected.get(table), table + " row count");
+                    // The CSVs are the source of truth: every data row must arrive, and each table needs 15+.
+                    int expected = CsvData.read(root.resolve("data/" + table + ".csv")).size() - 1;
+                    check(expected >= 15, table + " has fewer than 15 records");
+                    check(Sql.number(db, "SELECT count(*) FROM " + table) == expected, table + " row count");
                     for (Map<String,Object> row : Sql.rows(db, "SELECT * FROM " + table)) {
                         for (Object value : row.values()) check(value != null && !value.toString().isBlank(), table + " missing value");
                     }
@@ -104,16 +144,19 @@ public final class ProjectTests {
                 return null;
             }));
             test("26-man overflow rolls back the entire addition", database -> {
-                move(database,"{\"playerId\":699060,\"target\":\"active\",\"position\":\"RP\"}");
-                rejected(database,"{\"playerId\":671096,\"target\":\"active\",\"position\":\"SP\"}");
+                fill(database,26,39);
+                rejected(database,"{\"playerId\":671096,\"target\":\"active\",\"position\":\"SP\"}","27/26 active");
                 check(database.read(db -> Sql.number(db,"SELECT count(*) FROM SFGiants WHERE PlayerID=671096"))==0,"Partial addition remained");
+                check(database.read(db -> Sql.number(db,"SELECT count(*) FROM SFDepth WHERE PlayerID=671096"))==0,"Partial position remained");
             });
             test("40-man overflow rejects reserve addition", database -> {
+                fill(database,0,39);
                 move(database,"{\"playerId\":699060,\"target\":\"reserve\",\"position\":\"RP\"}");
-                rejected(database,"{\"playerId\":671096,\"target\":\"reserve\",\"position\":\"SP\"}");
+                rejected(database,"{\"playerId\":671096,\"target\":\"reserve\",\"position\":\"SP\"}","41/40 total");
             });
             test("DFA corresponding move frees space and keeps catalog identity", database -> {
-                move(database,"{\"playerId\":699060,\"target\":\"active\",\"position\":\"RP\"}");
+                fill(database,26,40);
+                rejected(database,"{\"playerId\":671096,\"target\":\"active\",\"position\":\"SP\"}","27/26 active");
                 move(database,"{\"playerId\":671096,\"target\":\"active\",\"position\":\"SP\",\"moves\":[{\"playerId\":642715,\"action\":\"DFA\"}]}");
                 check(database.read(db -> Sql.number(db,"SELECT count(*) FROM SFDepth WHERE PlayerID=642715"))==0,"DFA depth retained");
                 check(database.read(db -> Sql.number(db,"SELECT count(*) FROM AllPlayers WHERE PlayerID=642715"))==1,"DFA global identity lost");
@@ -136,12 +179,20 @@ public final class ProjectTests {
                 Map<String,Object> expired=database.read(db -> ChartRepository.player(db,642715,LocalDate.of(2026,12,20)));
                 check(!Sql.flag(expired,"IL10") && !Sql.flag(expired,"On26"),"Expiry auto-promoted player");
             });
-            test("Future intervals start inclusively and end exclusively", database -> database.read(db -> {
-                check(!Sql.flag(ChartRepository.player(db,806185,TODAY),"IL60"),"Future IL shown early");
-                check(Sql.flag(ChartRepository.player(db,806185,LocalDate.of(2027,3,25)),"IL60"),"IL start excluded");
-                check(!Sql.flag(ChartRepository.player(db,806185,LocalDate.of(2027,11,2)),"IL60"),"IL end not exclusive");
-                return null;
-            }));
+            test("Planned IL60 counts now; other intervals start inclusively; all end exclusively", database -> {
+                database.write(db -> Sql.update(db, PLANNED_PATERNITY));
+                database.read(db -> {
+                    // A planned 60-day IL stint already frees the 40-man spot (36 + 4 IL60 on the 40-man page).
+                    Map<String,Object> birdsong=ChartRepository.player(db,806185,TODAY);
+                    check(Sql.flag(birdsong,"IL60") && !Sql.flag(birdsong,"On40"),"Planned IL60 not shown");
+                    check(Sql.flag(ChartRepository.player(db,806185,LocalDate.of(2027,3,25)),"IL60"),"IL start excluded");
+                    check(!Sql.flag(ChartRepository.player(db,806185,LocalDate.of(2027,11,2)),"IL60"),"IL end not exclusive");
+                    check(!Sql.flag(ChartRepository.player(db,642715,LocalDate.of(2027,1,9)),"Paternity"),"Future placement shown early");
+                    check(Sql.flag(ChartRepository.player(db,642715,LocalDate.of(2027,1,10)),"Paternity"),"Start date excluded");
+                    check(!Sql.flag(ChartRepository.player(db,642715,LocalDate.of(2027,1,13)),"Paternity"),"End date not exclusive");
+                    return null;
+                });
+            });
             test("7-day transfer closes old interval and uses new description", database -> {
                 move(database,"{\"playerId\":642715,\"target\":\"IL7\",\"date\":\"2026-12-01\",\"endDate\":\"2026-12-10\"}");
                 move(database,"{\"playerId\":642715,\"target\":\"IL60\",\"date\":\"2026-12-01\",\"endDate\":\"2027-02-01\",\"description\":\"Shoulder surgery\"}");
@@ -155,10 +206,12 @@ public final class ProjectTests {
                 check(database.read(db -> Sql.number(db,"SELECT count(*) FROM Inactive WHERE PlayerID=642715 AND EndDate='2026-12-01'"))==1,"History missing");
             });
             test("Pitcher IL rules, missing dates and overlaps are rejected", database -> {
-                rejected(database,"{\"playerId\":657277,\"target\":\"IL10\",\"date\":\"2026-12-01\",\"endDate\":\"2026-12-20\",\"description\":\"Sore arm\"}");
-                rejected(database,"{\"playerId\":642715,\"target\":\"IL15\",\"date\":\"2026-12-01\",\"endDate\":\"2026-12-20\",\"description\":\"Sore arm\"}");
+                rejected(database,"{\"playerId\":657277,\"target\":\"IL10\",\"date\":\"2026-12-01\",\"endDate\":\"2026-12-20\",\"description\":\"Sore arm\"}","15-day");
+                rejected(database,"{\"playerId\":642715,\"target\":\"IL15\",\"date\":\"2026-12-01\",\"endDate\":\"2026-12-20\",\"description\":\"Sore arm\"}","10-day");
                 rejected(database,"{\"playerId\":642715,\"target\":\"Paternity\",\"endDate\":\"2026-12-04\"}");
-                rejected(database,"{\"playerId\":806185,\"target\":\"IL60\",\"date\":\"2026-12-01\",\"endDate\":\"2027-04-01\",\"description\":\"Surgery\"}");
+                // A planned January placement blocks a new stint whose dates run into it.
+                database.write(db -> Sql.update(db, PLANNED_PATERNITY));
+                rejected(database,"{\"playerId\":642715,\"target\":\"IL10\",\"date\":\"2026-12-01\",\"endDate\":\"2027-01-20\",\"description\":\"Hamstring\"}","overlap");
             });
             test("Paternity and Restricted need dates but not descriptions", database -> {
                 move(database,"{\"playerId\":642715,\"target\":\"Paternity\",\"date\":\"2026-12-01\",\"endDate\":\"2026-12-04\"}");

@@ -57,9 +57,9 @@ these files with Java and inserts their records using JDBC prepared statements:
 | File | Table | Initial rows |
 | --- | --- | ---: |
 | data/AllPlayers.csv | AllPlayers | 7,869 |
-| data/SFGiants.csv | SFGiants | 39 |
+| data/SFGiants.csv | SFGiants | 40 |
 | data/Positions.csv | Positions | 15 |
-| data/SFDepth.csv | SFDepth | 54 |
+| data/SFDepth.csv | SFDepth | 56 |
 | data/Inactive.csv | Inactive | 61 |
 
 No uploaded filename suffix is used. All five tables have at least 15 complete
@@ -125,16 +125,18 @@ The provided data is a project snapshot, not a live or automatically verified ro
 ## Inactive dates and roster counts
 
 The server uses the computer's local date. A placement is current when
-**StartDate <= today < EndDate**. Every placement must have an end date; for an
+**StartDate <= today < EndDate**. The one exception is a planned 60-day IL stint:
+it counts from the day it is recorded until its EndDate, because a player who will
+miss the season does not hold a 40-man spot. Every placement must have an end date; for an
 ongoing placement it is the expected return date. A return or transfer records the
 actual end date and an EndEvent. Placement transfers may share the same boundary
 because EndDate is exclusive. Overlapping placements for one player are rejected.
 
-The supplied four 2027 placements do not appear as currently inactive before
-March 25, 2027. As of December 1, 2026, these files display **25 + 0 Inactive** on
-the 26-man page and **39 + 0 Inactive** on the 40-man page. This follows the supplied
-flags and dates; the importer does not change future start dates to make IL badges
-appear immediately.
+The four pitchers recovering from Tommy John surgery (Birdsong, McDonald, Tidwell
+and Whisenhunt) have planned 2027 IL60 stints and On40 = F in the CSV, so they already
+appear on the 60-day IL. As of December 2, 2026, these files display
+**26 + 4 Inactive** on the 26-man page and **36 + 4 Inactive** on the 40-man page.
+This follows the supplied flags and dates; the importer does not change them.
 
 Current inactive placements exclude a player from the 26-man count. Only IL60 and
 Restricted exclude a player from the 40-man count. The 26-man Inactive column shows

@@ -1,7 +1,3 @@
-warning: [options] system modules path not set in conjunction with -source 17
-1 warning
-warning: [options] system modules path not set in conjunction with -source 17
-1 warning
 PASS All five CSVs import exactly, with no NULL or empty fields
 PASS Restart preserves edits instead of reseeding
 PASS Blank jersey uses -1 and rejects out-of-range values
@@ -15,7 +11,7 @@ PASS DFA corresponding move frees space and keeps catalog identity
 PASS Failed main move rolls back corresponding DFA
 PASS Option can promote a healthy 40-man reserve
 PASS Current inactive interval masks flags but keeps rankings
-PASS Future intervals start inclusively and end exclusively
+PASS Planned IL60 counts now; other intervals start inclusively; all end exclusively
 PASS 7-day transfer closes old interval and uses new description
 PASS Return from inactive closes history and restores chosen roster
 PASS Pitcher IL rules, missing dates and overlaps are rejected
