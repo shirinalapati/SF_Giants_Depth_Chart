@@ -1,5 +1,37 @@
 // Connect page controls after every view and dialog function has been defined.
 
+// Auto-scroll while the pointer remains near either viewport edge during a drag.
+let scrollFrame = null;
+let scrollSpeed = 0;
+function dragScrollSpeed(y, height) {
+  const edge = Math.min(90, height / 3);
+  if (y < edge) return -Math.ceil(18 * Math.min(1, (edge - y) / edge));
+  if (y > height - edge) return Math.ceil(18 * Math.min(1, (y - height + edge) / edge));
+  return 0;
+}
+function scrollWhileDragging() {
+  scrollFrame = null;
+  if (!dragged || !scrollSpeed) return;
+  window.scrollBy(0, scrollSpeed);
+  scrollFrame = window.requestAnimationFrame(scrollWhileDragging);
+}
+function stopDragScroll() {
+  scrollSpeed = 0;
+  if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
+  scrollFrame = null;
+}
+document.addEventListener('dragover', e => {
+  if (!dragged) return;
+  scrollSpeed = dragScrollSpeed(e.clientY, window.innerHeight);
+  if (!scrollSpeed) stopDragScroll();
+  else if (scrollFrame === null) scrollFrame = window.requestAnimationFrame(scrollWhileDragging);
+});
+document.addEventListener('drop', stopDragScroll);
+document.addEventListener('dragend', stopDragScroll);
+document.addEventListener('dragleave', e => {
+  if (!e.relatedTarget && (e.clientY <= 0 || e.clientY >= window.innerHeight)) stopDragScroll();
+});
+
 $('#board').addEventListener('click', e => {
   const b = e.target.closest('[data-step]');
   if (!b || b.disabled) return;
@@ -41,12 +73,14 @@ $('#board').addEventListener('drop', e => {
     move(dragged.code, dragged.id, ids(dragged.code).indexOf(+row.dataset.id));
   }
   dragged = null;
+  stopDragScroll();
   document.querySelectorAll('.drag-over,.dragging').forEach(r => r.classList.remove('drag-over',
     'dragging'));
 });
 
 $('#board').addEventListener('dragend', () => {
   dragged = null;
+  stopDragScroll();
   document.querySelectorAll('.drag-over,.dragging').forEach(r => r.classList.remove('drag-over',
     'dragging'));
 });
@@ -54,6 +88,7 @@ $('#board').addEventListener('dragend', () => {
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
   chartView = b.dataset.view;
   dragged = null;
+  stopDragScroll();
   document.querySelectorAll('[data-view]').forEach(x => {
     x.classList.toggle('selected', x === b);
     x.setAttribute('aria-pressed', String(x === b));
@@ -126,13 +161,16 @@ $('#move-target').onchange = () => {
 };
 
 $('#outgoing-rows').onchange = e => {
+  const fields = [...$('#outgoing-rows').querySelectorAll('fieldset')];
+  const field = e.target.closest('fieldset');
+  if (field === fields[0] && (e.target.matches('.out-player') || e.target.matches('.out-action'))) fields[1]?.remove();
   if (e.target.matches('.out-player')) {
     const f = e.target.closest('fieldset'),
       p = data.Players.find(p => p.PlayerID === Number(e.target.value));
     f.querySelector('.out-action').hidden = !p;
     f.querySelector('.out-action').innerHTML = optionMarkup(p ? correspondingChoices(p, $(
-      '#move-target').value) : []);
-    f.querySelector('.out-date').value = $('#move-date').value;
+      '#move-target').value, f === fields[0] ? [] : outgoing().slice(0, 1)) : []);
+    f.querySelector('.out-date').value = p && inactive(p) && p.InactiveStartDate > data.Today ? p.InactiveStartDate : data.Today;
   }
   previewMove();
 };
@@ -148,7 +186,21 @@ $('#move-dialog').addEventListener('cancel', e => {
 $('#save-move').onclick = async () => {
   if (busy) return;
   if (!$('#il-date-field').hidden && !$('#move-date').value) {
-    $('#move-error').textContent = 'Enter an inactive date.';
+    $('#move-error').textContent = isInactiveTarget($('#move-target').value) ?
+      'Enter an inactive start date.' : 'Enter an activation / return date.';
+    return;
+  }
+  const moves = outgoing();
+  if (isInactiveTarget($('#move-target').value) && !$('#move-description').value.trim()) {
+    $('#move-error').textContent = 'Enter an inactive description.';
+    return;
+  }
+  if (moves.some(move => isInactiveTarget(move.action) && !move.description.trim())) {
+    $('#move-error').textContent = 'Enter a description for the corresponding move.';
+    return;
+  }
+  if (moves.some(move => move.date === '')) {
+    $('#move-error').textContent = 'Enter the date for the corresponding move.';
     return;
   }
   busy = true;
@@ -157,11 +209,12 @@ $('#save-move').onclick = async () => {
   const payload = {
     playerId: moving.pid,
     position: moving.position,
+    depthRank: moving.position ? Number($('#depth-rank').value) : undefined,
+    expectedOrder: moving.position ? moving.expectedOrder : undefined,
     target: $('#move-target').value,
     date: $('#il-date-field').hidden ? undefined : $('#move-date').value,
     description: $('#move-description').value,
-    endDate: $('#il-end-field').hidden ? undefined : $('#move-end-date').value,
-    moves: outgoing()
+    moves
   };
   disableMoveForm(true);
   try {
@@ -177,6 +230,33 @@ $('#save-move').onclick = async () => {
     if ($('#move-dialog').open) {
       previewMove();
     }
+  }
+};
+
+$('#save-inactive-start').onclick = async () => {
+  if (busy || !actionPlayer || !inactive(actionPlayer)) return;
+  const date = $('#inactive-start-date').value;
+  if (!date) {
+    $('#inactive-start-error').textContent = 'Enter an inactive start date.';
+    return;
+  }
+  busy = true;
+  $('#inactive-start-error').textContent = '';
+  disableMoveForm(true);
+  try {
+    const description = $('#inactive-description-field').hidden ? undefined : $('#inactive-description').value.trim();
+    if (description === '') throw Error('Enter an inactive description.');
+    data = await saveChange('/api/inactive-start', { playerId: moving.pid, date, description });
+    actionPlayer = data.Players.find(p => p.PlayerID === moving.pid);
+    $('#inactive-start-date').value = actionPlayer.InactiveStartDate;
+    $('#move-dialog').close();
+  } catch (e) {
+    $('#inactive-start-error').textContent = e.message;
+  } finally {
+    busy = false;
+    disableMoveForm(false);
+    render();
+    if ($('#move-dialog').open) previewMove();
   }
 };
 

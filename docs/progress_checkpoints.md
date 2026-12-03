@@ -1,7 +1,7 @@
 # Documented progress checkpoints
 
 The project had no Git history before December 2, 2026. These checkpoints are
-reconstructed from evidence that still exists: the file times stored inside the two
+reconstructed from evidence that still exists: the file times stored inside the three
 project ZIP files, and the Git commits made since December 2 (`git log`). Times are
 local (Pacific). Each team member should add which parts they did before submitting.
 
@@ -12,7 +12,9 @@ local (Pacific). Each team member should add which parts they did before submitt
 | Dec 1, 2026, 02:44 | Demo data: `SFGiants.csv` edited | entry time of `data/SFGiants.csv` |
 | Dec 1, 2026, 02:54–02:58 | Planned 60-day IL stints count immediately | `ChartRepository.java`, `state.js`, `summaries.js` |
 | Dec 1, 2026, 18:31 | Demo data: `SFDepth.csv` reordered | entry time of `data/SFDepth.csv` |
-| Dec 2, 2026 | Test fixes, presentation mode, PDF export, ER diagram image, BCNF check, report, hosted copy | Git commits from `dd0d83c` on |
+| Dec 2, 2026, 16:38–19:59 | Test fixes, presentation mode, PDF export, ER diagram image, BCNF check, report, hosted copy | Git commits `dd0d83c` to `c0cd5e3` |
+| Dec 2, 2026, 17:07–21:35 | Partner's final changes: November 2 default end date, required return dates, inactive start/description editor, restricted destinations, depth rank dropdown, second corresponding move, TBD events, RP order in `SFDepth.csv` | `giants-depth-chart-project.zip` entry times |
+| Dec 2, 2026, from 22:00 | Final version merged, tests passing, seed SQL regenerated | Git merge commit |
 
 ## November 26, 2026 — Python/SQLite version
 
@@ -42,6 +44,7 @@ frontend became the baseline for the Java version.
 - Compared CSV initialization with generated SQL reconstruction.
 - Checked that restarts preserve edits, invalid moves roll back, and the source data has no NULLs.
 - Added setup instructions, dependency notices, schema documentation and repeatable tests.
+- See testing.md for exact validation results and limitations.
 
 ## December 1, 2026 — demo data and display rule (02:44–18:31)
 
@@ -67,3 +70,54 @@ Done with the help of Claude Code, an AI coding assistant; see `git log` for eac
   (`docs/report.pdf`).
 - Deployed a public demo copy to Railway (https://sf-giants-depth-chart-production.up.railway.app), using a `Dockerfile`
   and a `--public` server mode.
+
+## December 2, 2026 — inactive dates and depth chart revision
+
+- Defaulted new inactive placements to the next November 2; removed projected return date inputs and display.
+- Required an actual activation date when returning a player, preserving inactive history.
+- Displayed the four planned IL60 placements and omitted generic positions from the depth chart.
+- Rechecked 26 Java integration tests and JavaScript interface checks.
+
+## December 2, 2026 — roster management refinement
+
+- Added a separate current inactive start date editor and backend validation.
+- Restricted roster destinations for short-term IL, IL60, reserve and MiLB players.
+- Verified 28 Java integration tests and interface logic checks.
+
+## December 2, 2026 — inactive information and dragging
+
+- Added viewport edge auto-scroll while dragging a ranked player.
+- Added editable injury information and list-specific date labels.
+- Allowed concussion-list transfers to the appropriate short-term injured list and added IL60 description prefill.
+- Verified 29 Java integration tests and interface logic checks.
+
+## December 2, 2026 — description and event refinements
+
+- Widened description inputs and required nonblank descriptions across all inactive types.
+- Added editable concussion/paternity defaults and standardized new ongoing and reinstatement events.
+- Updated the four planned IL60 event values and regenerated initialization SQL.
+- Rechecked 29 Java integration tests and interface logic checks.
+
+## December 2, 2026 — form label refinement
+
+- Applied consistent title case, action-oriented menu labels and compact description fields.
+- Switched unresolved inactive EndEvent values to TBD and regenerated seed SQL.
+
+## December 2, 2026 — projected dates and corresponding moves
+
+- Validated new placement dates and the league-year start boundary for edits.
+- Supported projected IL60 and Restricted dates and closed the selected placement by its entry ID.
+- Added a second corresponding move only when the first leaves a roster shortage; verified atomic completion and rollback.
+- Passed 31 Java integration tests and JavaScript checks.
+
+## December 2, 2026 — merging the final version (from 22:00)
+
+- Imported the partner's final ZIP on top of the original baseline and merged it
+  with the presentation, report and hosted copy (`git log --graph`).
+- The partner's Java suite stopped at its first test (it expected 39 SFGiants rows;
+  the CSVs have 40). Its capacity tests now top the rosters up first, the inactive
+  tests keep the planned-paternity boundary and overlap cases, and rejection reasons
+  are checked. All 26 Java tests and the JavaScript checks pass.
+- Regenerated `db/initialize_data.sql` from the final CSVs; the CSV files were not changed.
+- Corrected the documented starting counts to what the app shows with these CSVs:
+  26 + 4 and 36 + 4 Inactive, and 40/40 for 40-man capacity before March 25, 2027.

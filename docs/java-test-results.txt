@@ -1,27 +1,28 @@
 PASS All five CSVs import exactly, with no NULL or empty fields
-PASS Restart preserves edits instead of reseeding
-PASS Blank jersey uses -1 and rejects out-of-range values
-PASS Position-only addition and deletion preserve AllPlayers
-PASS Duplicate position is rejected without changing ranks
+PASS Jersey update, validation and persistence across restart
+PASS Position insertion and deletion maintain rankings and catalog identity
+PASS Duplicate assignments and invalid or stale ranks leave data unchanged
 PASS Reorder swaps ranks safely and compacts to 1..n
 PASS Stale order and duplicate IDs are rejected
-PASS 26-man overflow rolls back the entire addition
-PASS 40-man overflow rejects reserve addition
-PASS DFA corresponding move frees space and keeps catalog identity
+PASS 26-man and 40-man overflow roll back the entire addition
+PASS Corresponding DFA frees space, keeps catalog identity and preserves insertion rank
 PASS Failed main move rolls back corresponding DFA
+PASS Two corresponding moves resolve separate 26-man and 40-man shortages atomically
 PASS Option can promote a healthy 40-man reserve
 PASS Current inactive interval masks flags but keeps rankings
-PASS Planned IL60 counts now; other intervals start inclusively; all end exclusively
+PASS Projected IL60 visibility, start/end boundaries and offseason 40-man capacity
+PASS New placement date limits and projected Restricted edit and activation
 PASS 7-day transfer closes old interval and uses new description
 PASS Return from inactive closes history and restores chosen roster
-PASS Pitcher IL rules, missing dates and overlaps are rejected
-PASS Paternity and Restricted need dates but not descriptions
+PASS In-season paired IL move defaults to November 2 of the same year
+PASS Inactive validation: date, overlap, player type and nonblank description
+PASS Inactive date and description edits preserve ranks and roster membership
+PASS Roster transitions enforce short IL, IL60, reserve and MiLB destinations
 PASS Name search handles apostrophes and SQL-like input safely
 PASS Database constraints reject NULL and invalid foreign keys
 PASS Generated SQL recreates the same five tables and records
 PASS CSV parser handles BOM, multiline text and escaped quotes
-PASS Failed initialization removes partial DB and allows retry
-PASS Unsupported existing DB is not overwritten
+PASS Startup failures preserve existing data and permit retry
 PASS Real HTTP server serves UI, CRUD and validation errors
 
-25 integration tests passed.
+26 integration tests passed.

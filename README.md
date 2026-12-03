@@ -130,31 +130,69 @@ The provided data is a project snapshot, not a live or automatically verified ro
 ## Inactive dates and roster counts
 
 The server uses the computer's local date. A placement is current when
-**StartDate <= today < EndDate**. The one exception is a planned 60-day IL stint:
-it counts from the day it is recorded until its EndDate, because a player who will
-miss the season does not hold a 40-man spot. Every placement must have an end date; for an
-ongoing placement it is the expected return date. A return or transfer records the
+**StartDate <= today < EndDate**. New inactive placements default to the next
+November 2 (the following year if today is on or after November 2). The date is
+a non-NULL placeholder and is not shown as a projected return date. The user enters
+an activation / return date when returning a player to a roster. A return or transfer records the
 actual end date and an EndEvent. Placement transfers may share the same boundary
 because EndDate is exclusive. Overlapping placements for one player are rejected.
 
-The four pitchers recovering from Tommy John surgery (Birdsong, McDonald, Tidwell
-and Whisenhunt) have planned 2027 IL60 stints and On40 = F in the CSV, so they already
-appear on the 60-day IL. As of December 2, 2026, these files display
-**26 + 4 Inactive** on the 26-man page and **36 + 4 Inactive** on the 40-man page.
-This follows the supplied flags and dates; the importer does not change them.
+The supplied four 2027 IL60 placements (Birdsong, McDonald, Tidwell and Whisenhunt,
+recovering from Tommy John surgery) are intentionally displayed and counted as
+inactive immediately, even before their March 25 start dates, until their end dates.
+As of December 2, 2026, the initial views display **26 + 4 Inactive** on the 26-man
+page and **36 + 4 Inactive** on the 40-man page. The original dates remain stored;
+an activation or transfer date cannot precede the stored start date. Restricted
+placements also support future dates. A projected placement can be edited or
+closed before its scheduled start, using an activation date on or after that
+start; the selected roster status takes effect immediately in the planner.
+New placements are limited to three days before today through today (or three
+days after today for IL60/Restricted). Transfers between existing projected
+placements may use their future dates. A changed start date cannot precede
+March 25, 2027, overlap another placement or reach the stored end date.
+The 15 position records remain in SQLite, but only the 11 specific positions are
+displayed on the depth chart (P, IF, OF and UTIL are omitted).
 
 Current inactive placements exclude a player from the 26-man count. Only IL60 and
-Restricted exclude a player from the 40-man count. The 26-man Inactive column shows
+Restricted exclude a player from the projected 40-man breakdown. For actual roster
+capacity, IL60 players still count before March 25, 2027, and are excluded starting
+on March 25. The projected breakdown remains 36 + 4 Inactive on the initial data,
+while the offseason capacity counter reads 40/40, so a 40-man addition before
+March 25, 2027 needs a corresponding move. The 26-man Inactive column shows
 all six types; the 40-man Inactive column shows IL60 and Restricted only.
 Inactive players keep their depth ranks.
+
+When adding a position assignment, the Depth Rank dropdown lists the current
+players in rank order, with Before and End options. The last rank is
+selected by default. A non-selectable divider follows the last active player.
+Selecting an earlier rank shifts the remaining ranks in the
+same database transaction as any roster changes.
+
+The Edit inactive information section allows the current placement's start date
+and injury description to be corrected independently of roster moves. It preserves
+the end date, membership and rankings. Invalid dates or overlaps are rejected.
+For short-term IL and MiLB players, roster destinations are limited to
+26-man, 40-man, IL60, Restricted and DFA / Trade. Players already on the 40-man
+reserve roster cannot be optioned to that same roster. IL60 players can instead move
+to 26-man, 40-man, Restricted or DFA / Trade. A 7-day concussion placement may
+also be transferred to the 10-day IL (position players) or 15-day IL (pitchers).
+Transfers from short-term IL to IL60 prefill the existing description for editing;
+transfers from Restricted require a new description. Dragging near the viewport
+edges scrolls the page to reveal off-screen depth rankings.
+
+Every inactive placement requires a nonblank description. Concussion and
+paternity placements prefill editable values of `Concussion` and `Paternity`;
+Restricted placements require a user-entered description. New placements use
+`TBD` for EndEvent until an actual transfer or reinstatement is recorded.
+The four initial planned IL60 records also use `TBD`.
 
 When a move places a player on an inactive list, the stored On26 flag is cleared.
 Expiration alone **does not promote that player back onto the 26-man roster**.
 Short-list placements retain 40-man membership; IL60/Restricted moves clear it.
 Reinstatement uses an explicit roster action and checks capacity. CSV membership
 flags are imported as supplied, then masked by the current inactive interval.
-Expected dates need maintenance if recovery changes; expiration is a planning
-assumption, not medical clearance or an official MLB transaction.
+November 2 is the application’s default season-end boundary. It is not an
+estimated medical return date or an automatic promotion to the active roster.
 
 ## Using the application
 
@@ -166,8 +204,9 @@ assumption, not medical clearance or an official MLB transaction.
 - **Manage:** use the three dots. Remove a single position without a reason; use
   the separate status action for roster moves. The small number button edits a jersey.
 - **Corresponding moves:** one optional move can accompany a transaction. It becomes
-  required when an addition would exceed 26 or 40. Only eligible players/actions are
-  listed. All changes succeed or roll back together. Optioning or short-list placement
+  required when an addition would exceed 26 or 40. If the first move frees only one
+  required spot, a second corresponding move appears automatically. Only eligible,
+  distinct players/actions are listed. All changes succeed or roll back together. Optioning or short-list placement
   frees an active spot; IL60, Restricted, or DFA / Trade also frees a 40-man spot.
 - **DFA / Trade:** removes all depth assignments and Giants membership, closes current
   inactive history, and cancels future planned placements. AllPlayers is retained.

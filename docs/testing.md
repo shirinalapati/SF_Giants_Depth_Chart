@@ -2,7 +2,7 @@
 
 Validation date: December 2, 2026 (first run December 1, 2026).
 
-## Automated Java integration tests — 25 passed
+## Automated Java integration tests — 26 passed
 
 Run `sh test.sh` or `test.bat`. Every case uses a temporary copy of the imported
 seed database. No test changes the user's working database. Date-sensitive tests
@@ -14,14 +14,19 @@ use a fixed date of December 1, 2026; boundary tests explicitly use 2027 dates.
 | Persistence | Second startup retains edited jersey; no reseed | Pass |
 | Jersey | -1 saved; values above 99 rejected | Pass |
 | Position CRUD | Outside-player assignment, removal, orphan cleanup, retained catalog | Pass |
-| Ranking | Duplicate assignment rejection, rank swap, contiguous order, stale request, duplicate IDs | Pass |
-| Capacity | Rosters topped up to 26/40 first, so overflow and rollback are tested whatever the CSV counts | Pass |
-| Paired moves | DFA replacement, rollback on failed main action, option/call-up | Pass |
-| Inactive | Planned IL60 counts now; other future stints start inclusively; exclusive ends; rank preservation; no automatic 26-man promotion | Pass |
+| Ranking | Insert at selected rank, insertion after paired DFA, duplicate assignment rejection, rank swap, contiguous order, stale request, duplicate IDs | Pass |
+| Capacity | Rosters topped up to 26/40 first, so 26-man and 40-man overflow (27/26, 41/40 messages) and rollback are tested whatever the CSV counts | Pass |
+| Season boundary | Projected IL60 counts before March 25, excludes on March 25; projected summary unchanged | Pass |
+| Paired moves | DFA replacement, rollback on failed main action, option/call-up, separate 26/40 shortages with two moves | Pass |
+| Inactive | Planned IL60 visibility; other future placements start inclusively; exclusive end boundary; seasonal default date; rank preservation; no automatic 26-man promotion | Pass |
 | Inactive transfer | Concussion-to-IL60 description and end-date handling | Pass |
-| Reinstatement | History closed and selected membership restored | Pass |
-| Validation | Pitcher IL type, missing date, overlap rejection (each checked for its own error message) | Pass |
-| Other inactive | Paternity and Restricted with generated nonblank descriptions | Pass |
+| Reinstatement | Required return date; invalid dates rejected; history closed and chosen membership restored | Pass |
+| Inactive start edit | Changes only the selected placement, rejects invalid dates, supports planned IL60 correction | Pass |
+| Date limits | Three-day placement window, league-year floor and projected Restricted reinstatement | Pass |
+| Inactive info | Independent date and description edits; blank descriptions rejected; IL7 to IL10/IL15 transfers | Pass |
+| Roster transitions | Restricted destinations for short IL, IL60, reserve and MiLB enforced by backend and UI | Pass |
+| Validation | Pitcher IL type, missing date, overlap rejection (IL type, overlap and blank descriptions each checked for their own error message) | Pass |
+| Other inactive | All inactive types require nonblank descriptions; editable defaults; TBD event | Pass |
 | Search | Name lookup, literal SQL-like input, minimum catalog query length | Pass |
 | SQL constraints | NULL and invalid foreign keys rejected | Pass |
 | SQL initialization | Generated SQL rebuild matches CSV import for every table | Pass |
@@ -46,7 +51,12 @@ off the 40-man), and the planned-IL60 display rule had changed. The SQL was
 regenerated from the CSVs, and the tests now derive their expectations from the
 CSVs instead of hard-coded counts.
 
-## Browser JavaScript checks — passed
+The partner's final version (received the evening of December 2) was then merged
+in. Its suite stopped at the first test, because it still expected 39 SFGiants
+rows while the CSVs have 40. Its capacity tests now top the rosters up the same
+way, and `db/initialize_data.sql` was regenerated from the final CSVs.
+
+## Browser JavaScript functional checks — 3 passed
 
 Optional developer dependency: Node.js. Run:
 
@@ -55,9 +65,9 @@ node tests/test_views.js
 ```
 
 These tests execute the page scripts with a lightweight DOM stub. They cover
-summary counts and grouping, inactive type ordering, hidden empty headings,
-position-only actions, corresponding-move choices, jersey -1 hiding, end-date
-boundaries, no CSV export, and default visibility of inactive players.
+roster membership, grouping and counts; rank selection and capacity-aware
+corresponding moves and recommendations; and inactive form behavior.
+Cosmetic details such as wording, badge colors and layout are checked manually.
 Each JavaScript file also passed `node --check`.
 
 These are **logic/rendered-markup tests**, not a visual browser session. On
@@ -115,14 +125,20 @@ The hosted mode was also run locally first (`--public` on port 8091 with a publi
 
 - Start from the extracted ZIP and open the local address.
 - Drag a player within one position; refresh and confirm the saved order.
+- Add a player using the rank dropdown; confirm the Before labels, End default,
+  divider after the last active player (where supported by the browser), and saved rank.
+- Drag toward the top and bottom viewport edges; confirm auto-scroll and that scrolling stops upon release.
+- Edit the injury description and verify short-term IL to IL60 prefill; switch destinations and confirm it clears.
 - Use the arrows with a keyboard; confirm first/last bounds.
 - Open All Players and confirm the name box receives focus.
+- Type a player's name and confirm Safari does not autocorrect it.
 - Remove one position without changing other assignments.
 - Add an outside player with a required corresponding move at roster capacity.
 - Enter/clear a jersey number; verify no -1 appears anywhere visible.
-- Place a player on each inactive type, specifying an expected end date; return
-  them with an actual end date and confirm preserved history.
+- Place a player on each inactive type using a start date only; verify the hidden
+  November 2 default, then return them with an actual activation date and confirm history.
 - Check 26/40 headings and inactive-detail typography at a 1366px-wide viewport.
+- Check badge colors, button labels, empty sections and Baseball Savant links.
 - Stop/restart the app and confirm all edits persist.
 - Click **▶ Present**, open the presenter view, and use **Export PDF** once on the
   computer you will present from.
@@ -131,6 +147,8 @@ The hosted mode was also run locally first (`--public` on port 8091 with a publi
 
 The initial five tables contain respectively 7,869, 40, 15, 56 and 61 records for
 AllPlayers, SFGiants, Positions, SFDepth and Inactive. The generated SQL and the
-CSV import contain no NULL values. The four planned 2027 IL60 stints already count,
-so the app opens at 26 active and 36 on the 40-man, plus 4 on the 60-day IL.
+CSV import contain no NULL values. The four 2027 IL60 intervals retain their
+future start dates but are counted as inactive immediately, so the app opens at
+26 active and 36 + 4 Inactive on the 40-man page. For roster capacity those four
+still use 40-man spots until March 25, 2027, so the counter reads 40/40.
 No filler records or invented IL history were added to meet the minimum count.

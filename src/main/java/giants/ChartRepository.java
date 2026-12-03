@@ -18,10 +18,15 @@ final class ChartRepository {
                    CASE WHEN i.EntryID IS NULL THEN s.On26 ELSE 0 END AS On26,
                    CASE WHEN i.Type IN ('IL60','Restricted') THEN 0 ELSE s.On40 END AS On40,
                    s.MiLB, COALESCE(i.Type,'') AS InactiveType,
-                   COALESCE(i.StartDate,'') AS InactiveStartDate
-            FROM SFGiants s JOIN AllPlayers a ON a.PlayerID=s.PlayerID
-            LEFT JOIN Inactive i ON i.PlayerID=s.PlayerID AND (i.StartDate<=? OR i.Type='IL60') AND i.EndDate>?
-            ORDER BY a.LastName, a.FirstName
+                   COALESCE(i.StartDate,'') AS InactiveStartDate, COALESCE(i.EntryID,0) AS InactiveEntryID
+              FROM SFGiants s JOIN AllPlayers a ON a.PlayerID=s.PlayerID
+              LEFT JOIN Inactive i ON i.EntryID=(
+                  SELECT entry.EntryID FROM Inactive entry
+                  WHERE entry.PlayerID=s.PlayerID AND (entry.StartDate<=? OR entry.Type IN ('IL60','Restricted')) AND entry.EndDate>?
+                    AND entry.EndDate>entry.StartDate
+                    AND NOT (entry.Type IN ('IL60','Restricted') AND (entry.EndEvent LIKE 'Reinstated to %' OR entry.EndEvent LIKE 'Transferred to %' OR entry.EndEvent='DFA / Trade'))
+                  ORDER BY entry.StartDate DESC, entry.EntryID DESC LIMIT 1)
+             ORDER BY a.LastName, a.FirstName
             """, today.toString(), today.toString());
         for (Map<String, Object> player : players) {
             for (String type : RosterService.INACTIVE_TYPES) {
@@ -88,7 +93,8 @@ final class ChartRepository {
         String inDepth = """
             EXISTS (SELECT 1 FROM SFGiants s WHERE s.PlayerID=a.PlayerID AND
                 (s.On26=1 OR s.On40=1 OR EXISTS (SELECT 1 FROM SFDepth d WHERE d.PlayerID=s.PlayerID)
-                 OR EXISTS (SELECT 1 FROM Inactive i WHERE i.PlayerID=s.PlayerID AND i.StartDate<=? AND i.EndDate>?)))
+                 OR EXISTS (SELECT 1 FROM Inactive i WHERE i.PlayerID=s.PlayerID AND (i.StartDate<=? OR i.Type IN ('IL60','Restricted')) AND i.EndDate>? AND i.EndDate>i.StartDate
+                   AND NOT (i.Type IN ('IL60','Restricted') AND (i.EndEvent LIKE 'Reinstated to %' OR i.EndEvent LIKE 'Transferred to %' OR i.EndEvent='DFA / Trade')))))
             """;
         String sql = "SELECT a.*, " + inDepth + " AS OnRoster, "
             + "EXISTS (SELECT 1 FROM SFDepth d WHERE d.PlayerID=a.PlayerID AND d.PositionCode=?) AS Assigned "
@@ -108,7 +114,7 @@ final class ChartRepository {
         Sql.update(db, "INSERT OR IGNORE INTO SFGiants (PlayerID,JerseyNumber,On26,On40,MiLB) VALUES (?,-1,0,0,1)", id);
     }
 
-    static void assign(Connection db, int id, String position) throws SQLException {
+    static void assign(Connection db, int id, String position, int insertionRank) throws SQLException {
         if (Sql.number(db, "SELECT count(*) FROM Positions WHERE PositionCode=?", position) == 0) {
             throw new IllegalArgumentException("Unknown position");
         }
@@ -117,6 +123,12 @@ final class ChartRepository {
         }
         int rank = Sql.number(db, "SELECT COALESCE(MAX(DepthRank),0)+1 FROM SFDepth WHERE PositionCode=?", position);
         Sql.update(db, "INSERT INTO SFDepth (PlayerID,PositionCode,DepthRank) VALUES (?,?,?)", id, position, rank);
+        if (insertionRank < rank) {
+            List<Integer> ordered = new ArrayList<>(order(db, position));
+            ordered.remove(Integer.valueOf(id));
+            ordered.add(insertionRank - 1, id);
+            saveOrder(db, position, ordered);
+        }
     }
 
     static List<Integer> order(Connection db, String position) throws SQLException {
