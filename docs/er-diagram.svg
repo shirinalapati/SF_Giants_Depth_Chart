@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="t d"><title id="t">SF Giants Depth Chart: ER diagram</title><desc id="d">Five tables. Positions 1 to many SFDepth; SFGiants 1 to many SFDepth; AllPlayers 1 to zero-or-one SFGiants; AllPlayers 1 to many Inactive.</desc>
+<rect width="1200" height="640" fill="#ffffff"/>
+<text x="32" y="46" font-family="Georgia, serif" font-size="28" fill="#252722">SF Giants Depth Chart: ER diagram</text>
+<text x="32" y="74" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" fill="#5f625a">Five tables in SQLite. Every column is NOT NULL. PK primary key, FK foreign key; 1, 0..1 and 0..* give the number of rows on that side of each relationship.</text>
+<g><rect x="32" y="104" width="220" height="96" rx="8" fill="#fff" stroke="#252722" stroke-width="1.5"/>
+<path d="M32.75 144 V112 a7.25 7.25 0 0 1 7.25 -7.25 H244 a7.25 7.25 0 0 1 7.25 7.25 V144 Z" fill="#22251f"/>
+<text x="44" y="130" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff">Positions</text>
+<rect x="44" y="150" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="54.5" y="161" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">PK</text>
+<text x="94" y="161" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">PositionCode</text>
+<text x="240" y="161" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="94" y="185" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">PositionName</text>
+<text x="240" y="185" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+</g>
+<g><rect x="337" y="104" width="220" height="142" rx="8" fill="#fff" stroke="#252722" stroke-width="1.5"/>
+<path d="M337.75 144 V112 a7.25 7.25 0 0 1 7.25 -7.25 H549 a7.25 7.25 0 0 1 7.25 7.25 V144 Z" fill="#22251f"/>
+<text x="349" y="130" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff">SFDepth</text>
+<rect x="349" y="150" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="359.5" y="161" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">PK</text>
+<rect x="374" y="150" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="384.5" y="161" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">FK</text>
+<text x="399" y="161" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">PlayerID</text>
+<text x="545" y="161" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<rect x="349" y="174" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="359.5" y="185" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">PK</text>
+<rect x="374" y="174" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="384.5" y="185" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">FK</text>
+<text x="399" y="185" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">PositionCode</text>
+<text x="545" y="185" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="399" y="209" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">DepthRank</text>
+<text x="545" y="209" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<text x="349" y="232" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#5f625a">UNIQUE (PositionCode, DepthRank)</text>
+</g>
+<g><rect x="642" y="104" width="220" height="168" rx="8" fill="#fff" stroke="#252722" stroke-width="1.5"/>
+<path d="M642.75 144 V112 a7.25 7.25 0 0 1 7.25 -7.25 H854 a7.25 7.25 0 0 1 7.25 7.25 V144 Z" fill="#22251f"/>
+<text x="654" y="130" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff">SFGiants</text>
+<rect x="654" y="150" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="664.5" y="161" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">PK</text>
+<rect x="679" y="150" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="689.5" y="161" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">FK</text>
+<text x="704" y="161" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">PlayerID</text>
+<text x="850" y="161" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<text x="704" y="185" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">JerseyNumber</text>
+<text x="850" y="185" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<text x="704" y="209" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">On26</text>
+<text x="850" y="209" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<text x="704" y="233" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">On40</text>
+<text x="850" y="233" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<text x="704" y="257" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">MiLB</text>
+<text x="850" y="257" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+</g>
+<g><rect x="948" y="104" width="220" height="192" rx="8" fill="#fff" stroke="#252722" stroke-width="1.5"/>
+<path d="M948.75 144 V112 a7.25 7.25 0 0 1 7.25 -7.25 H1160 a7.25 7.25 0 0 1 7.25 7.25 V144 Z" fill="#22251f"/>
+<text x="960" y="130" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff">AllPlayers</text>
+<rect x="960" y="150" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="970.5" y="161" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">PK</text>
+<text x="1010" y="161" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">PlayerID</text>
+<text x="1156" y="161" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<text x="1010" y="185" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">FirstName</text>
+<text x="1156" y="185" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="1010" y="209" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">LastName</text>
+<text x="1156" y="209" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="1010" y="233" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">Bat</text>
+<text x="1156" y="233" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="1010" y="257" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">Throw</text>
+<text x="1156" y="257" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="1010" y="281" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">Position</text>
+<text x="1156" y="281" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+</g>
+<g><rect x="948" y="366" width="220" height="216" rx="8" fill="#fff" stroke="#252722" stroke-width="1.5"/>
+<path d="M948.75 406 V374 a7.25 7.25 0 0 1 7.25 -7.25 H1160 a7.25 7.25 0 0 1 7.25 7.25 V406 Z" fill="#22251f"/>
+<text x="960" y="392" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff">Inactive</text>
+<rect x="960" y="412" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="970.5" y="423" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">PK</text>
+<text x="1010" y="423" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">EntryID</text>
+<text x="1156" y="423" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<rect x="960" y="436" width="21" height="14" rx="3" fill="none" stroke="#b14d20"/><text x="970.5" y="447" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#b14d20">FK</text>
+<text x="1010" y="447" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">PlayerID</text>
+<text x="1156" y="447" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">INTEGER</text>
+<text x="1010" y="471" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">Type</text>
+<text x="1156" y="471" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="1010" y="495" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">StartDate</text>
+<text x="1156" y="495" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="1010" y="519" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">EndDate</text>
+<text x="1156" y="519" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="1010" y="543" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">Description</text>
+<text x="1156" y="543" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+<text x="1010" y="567" font-family="Menlo, Consolas, monospace" font-size="12" fill="#252722">EndEvent</text>
+<text x="1156" y="567" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing=".5" fill="#5f625a">TEXT</text>
+</g>
+<line x1="252" y1="124" x2="337" y2="124" stroke="#252722" stroke-width="1.6"/>
+<line x1="557" y1="124" x2="642" y2="124" stroke="#252722" stroke-width="1.6"/>
+<line x1="862" y1="124" x2="948" y2="124" stroke="#252722" stroke-width="1.6"/>
+<line x1="1058" y1="298" x2="1058" y2="366" stroke="#252722" stroke-width="1.6"/>
+<text x="258" y="117" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#252722">1</text>
+<text x="331" y="117" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#252722">0..*</text>
+<text x="294" y="144" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#5f625a">ranks</text>
+<text x="563" y="117" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#252722">0..*</text>
+<text x="636" y="117" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#252722">1</text>
+<text x="599" y="144" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#5f625a">assigned</text>
+<text x="868" y="117" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#252722">0..1</text>
+<text x="942" y="117" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#252722">1</text>
+<text x="905" y="144" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#5f625a">member</text>
+<text x="1066" y="316" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#252722">1</text>
+<text x="1066" y="360" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="13" fill="#252722">0..*</text>
+<text x="1050" y="338" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#5f625a">history</text>
+<text x="32" y="366" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" fill="#252722">• SFGiants shares its key with AllPlayers: a catalog player joins the organization at most once.</text>
+<text x="32" y="396" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" fill="#252722">• SFDepth has two candidate keys: (PlayerID, PositionCode) and (PositionCode, DepthRank).</text>
+<text x="32" y="426" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" fill="#252722">• Inactive references AllPlayers, so injury history survives a trade. Deleting a SFGiants row cascades to SFDepth.</text>
+<text x="32" y="456" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" fill="#252722">• Each relation is in BCNF: every functional dependency starts from a candidate key (see docs/database.md).</text>
+</svg>

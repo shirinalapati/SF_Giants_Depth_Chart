@@ -100,7 +100,8 @@ for this Java version to preserve the old file and its edits.
 
 ## Data mapping and design
 
-See [docs/database.md](docs/database.md) for the diagram, keys, and relations.
+See [docs/database.md](docs/database.md) for the ER diagram ([SVG](docs/er-diagram.svg),
+[PNG](docs/er-diagram.png)), keys, relations and the BCNF check.
 The filenames determine the table names; redundant spreadsheet columns are
 normalized during import:
 
@@ -174,6 +175,35 @@ options, waiver periods, official eligibility enforcement, pitcher limits, or
 season-specific roster expansion. It is bound to localhost and has no login system.
 Do not expose it as a public multiuser server.
 
+## Presentation mode and PDF export
+
+Click **▶ Present** in the page header, or open **http://127.0.0.1:8000/present.html**.
+The 15 slides cover the project for the class presentation: users and access,
+features with their inputs and outputs, the three tiers, the ER diagram, schema,
+BCNF, CRUD through JDBC, transactions, testing, a demo plan and a requirements
+check. Table sizes, NULL counts, foreign keys and roster numbers are read live from
+the database through `GET /api/stats` and `GET /api/data`.
+
+- **Keys:** → / Space / Page Down for the next slide; ← / Page Up / Backspace for the
+  previous one; Home / End; Esc shows all slides; F full screen; P presenter view;
+  T pauses the timer. Clicking the slide also advances it.
+- **Presenter view** opens a second window with the current and next slide, speaker
+  notes, the clock, elapsed time and pace against the planned 12¼ minutes. Moving in
+  either window moves both.
+- **Export PDF** opens every slide on its own 16:9 page and the print dialog. Choose
+  **Save as PDF**. `docs/presentation.pdf` is a copy made on December 2, 2026.
+- **Team names:** fill in `TEAM` at the top of `static/js/slides.js` (members,
+  course). Empty fields are hidden. Slide text and timings are in the same file.
+
+To rebuild `docs/presentation.pdf` without the dialog, with the app running (macOS
+path to Chrome shown):
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+  --no-pdf-header-footer --print-to-pdf=docs/presentation.pdf \
+  "http://127.0.0.1:8000/present.html#print&noprint"
+```
+
 ## Code organization
 
 ```text
@@ -189,10 +219,15 @@ giants-depth-chart/
     WebServer.java         HTTP routes and static files
   src/test/java/giants/     Java database and HTTP integration tests
   static/                  HTML, CSS and browser JavaScript
+    present.html           presentation mode (slides, presenter view, PDF export)
+    js/slides.js           slide text, speaker notes, timings and team names
+    js/presentation.js     deck navigation, presenter sync and print view
+  tests/                   Node checks for the page scripts and presentation
   data/                    the five original CSV datasets, with clean names
   db/                      schema, generated initialization SQL, sample queries
   lib/                     bundled dependency JARs and notices
-  docs/                    schema, validation results and progress checkpoints
+  docs/                    schema, ER diagram, BCNF check, test results,
+                           progress checkpoints and presentation.pdf
   run.sh / run.bat         compile and run
   test.sh / test.bat       compile and test with temporary databases
 ```
@@ -208,6 +243,8 @@ database failures roll back and are logged in the server console.
 
 ```sh
 sh test.sh
+node tests/test_views.js           # optional, needs Node.js
+node tests/test_presentation.js    # optional, needs Node.js
 ```
 
 Windows: `test.bat`. Tests create temporary databases and never modify `db/giants.db`.

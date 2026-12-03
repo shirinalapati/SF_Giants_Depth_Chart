@@ -27,7 +27,7 @@ use a fixed date of December 1, 2026; boundary tests explicitly use 2027 dates.
 | SQL initialization | Generated SQL rebuild matches CSV import for every table | Pass |
 | CSV parser | BOM, CRLF, quoted commas, doubled quotes, multiline fields | Pass |
 | Startup failures | Partial import removed, retry succeeds; existing invalid DB untouched | Pass |
-| HTTP | Real local server, static assets, GET data, INSERT/UPDATE/DELETE endpoints, 400/409 responses, DB download blocked | Pass |
+| HTTP | Real local server, static assets and presentation files, GET data, `/api/stats` (5 tables, 15+ rows each, every column NOT NULL, no NULLs, foreign keys), INSERT/UPDATE/DELETE endpoints, 400/409 responses, DB download blocked | Pass |
 
 Execution environments:
 
@@ -60,10 +60,40 @@ position-only actions, corresponding-move choices, jersey -1 hiding, end-date
 boundaries, no CSV export, and default visibility of inactive players.
 Each JavaScript file also passed `node --check`.
 
-These are **logic/rendered-markup tests**, not a visual browser session. A headless
-Chromium download was blocked by the environment, so actual drag gestures, keyboard
-focus, computed CSS, and pixel-level layout were not verified in a browser here.
+These are **logic/rendered-markup tests**, not a visual browser session. On
+December 1 a headless Chromium download was blocked by the environment, so drag
+gestures, keyboard focus, computed CSS, and pixel-level layout were not verified in
+a browser then. On December 2 the presentation (below) was driven in headless
+Chrome; depth-chart drag gestures are still checked by hand.
 The inactive description and player metadata share a CSS rule for font size/color.
+
+## Presentation mode — passed
+
+`node tests/test_presentation.js` loads `static/js/slides.js` and
+`static/js/presentation.js` without a browser and checks:
+
+- every slide has a title, section, planned minutes and speaker notes; the deck
+  covers users, features, inputs and outputs, architecture, ER diagram, schema,
+  BCNF, data, CRUD, transactions, testing, demo and the requirements check;
+- every slide renders with and without the Java app (dashes instead of numbers),
+  with an `n / 15` footer;
+- live numbers: totals, the smallest table, NULL count, the roster picture and
+  the requirement checks, including failing data flagged instead of ticked;
+- team names and server text are HTML-escaped; an empty team line is hidden;
+- routes (`#s=3`, `#presenter&s=2`, `#print`, `#print&noprint`, clamped numbers),
+  keyboard shortcuts, the clock, pace and the shared timer;
+- the Present button, script order, server file list, and the print page setup
+  (`@page` 1280 x 720 px, no margins, one slide per page, backgrounds kept).
+
+Driven in headless Chrome on December 2, 2026 (DevTools protocol, 18 checks, no
+console errors): arrow keys, Space, Home and End; the URL follows the slide; Esc
+opens the overview with all 15 slides and a thumbnail jumps to its slide; a click on
+the slide advances; T pauses the timer; a presenter window syncs to the deck, shows
+notes, and moves the deck; the app header links to the presentation.
+
+`docs/presentation.pdf` was printed from `#print&noprint` with headless Chrome:
+15 pages, each 960 x 540 pt (13.33 x 7.5 in, 16:9). Pages were rendered to images
+and checked for clipped text.
 
 ## Manual checks before submission
 
@@ -78,6 +108,8 @@ The inactive description and player metadata share a CSS rule for font size/colo
   them with an actual end date and confirm preserved history.
 - Check 26/40 headings and inactive-detail typography at a 1366px-wide viewport.
 - Stop/restart the app and confirm all edits persist.
+- Click **▶ Present**, open the presenter view, and use **Export PDF** once on the
+  computer you will present from.
 
 ## Sample data
 

@@ -1,5 +1,10 @@
 # Database design
 
+![ER diagram of the five tables](er-diagram.svg)
+
+The same diagram is in `er-diagram.png` (2400 x 1280) for documents and slides.
+The Mermaid source below draws it again on sites that render Mermaid.
+
 ```mermaid
 erDiagram
     AllPlayers ||--o| SFGiants : membership
@@ -52,12 +57,46 @@ Under the application's intended functional dependencies:
 
 - **AllPlayers**(PlayerID, FirstName, LastName, Bat, Throw, Position): PlayerID determines all other attributes.
 - **SFGiants**(PlayerID, JerseyNumber, On26, On40, MiLB): PlayerID determines all other attributes.
-- **Positions**(PositionCode, PositionName): PositionCode determines PositionName.
+- **Positions**(PositionCode, PositionName): PositionCode determines PositionName, and each name is unique, so PositionName also determines PositionCode. Both are candidate keys.
 - **SFDepth**(PlayerID, PositionCode, DepthRank): (PlayerID, PositionCode) determines DepthRank; (PositionCode, DepthRank) determines PlayerID. Both determinants are candidate keys.
 - **Inactive**(EntryID, PlayerID, Type, StartDate, EndDate, Description, EndEvent): EntryID determines all other attributes. A player may have multiple historical placements of the same type.
 
 Each nontrivial dependency has a candidate key as determinant. Jersey numbers,
 names, and inactive dates are not treated as globally unique identifiers.
+
+## BCNF check (December 2, 2026)
+
+Method: list each relation's functional dependencies from what the data means,
+find the candidate keys, and confirm that the left side of every nontrivial
+dependency is a superkey. Then query the database for counterexamples to
+dependencies that might look plausible.
+
+| Relation | Candidate keys | Nontrivial dependencies | Result |
+| --- | --- | --- | --- |
+| AllPlayers | PlayerID | PlayerID → FirstName, LastName, Bat, Throw, Position | BCNF |
+| SFGiants | PlayerID | PlayerID → JerseyNumber, On26, On40, MiLB | BCNF |
+| Positions | PositionCode; PositionName | PositionCode → PositionName; PositionName → PositionCode | BCNF |
+| SFDepth | (PlayerID, PositionCode); (PositionCode, DepthRank) | (PlayerID, PositionCode) → DepthRank; (PositionCode, DepthRank) → PlayerID | BCNF |
+| Inactive | EntryID | EntryID → PlayerID, Type, StartDate, EndDate, Description, EndEvent | BCNF |
+
+Dependencies that do not hold, checked against the initial data:
+
+- Names do not identify players: 106 first-and-last-name pairs belong to two or
+  more catalog players.
+- JerseyNumber does not identify a Giants player: −1 (no number) is shared by four
+  players, and the schema does not make numbers unique.
+- Type does not determine Description: IL10, IL15 and IL60 rows carry 17, 16 and
+  18 different descriptions. The app fills in a fixed description only for IL7,
+  Paternity and Restricted; that is an input default, not a dependency.
+- PlayerID does not determine an Inactive row: 20 players have more than one placement.
+- (PlayerID, StartDate) happens to be unique today, but a same-day transfer can
+  create two rows with the same start, so it is not declared a key. If it were
+  one, it would be a candidate key and BCNF would still hold.
+- On26, On40 and MiLB are linked by CHECK constraints (On26 <= On40,
+  On26 + MiLB <= 1). These limit values; they are not functional dependencies.
+
+Every relation is therefore in BCNF, and so also in 3NF, 2NF and 1NF (each column
+holds one value, with no repeating groups).
 
 ## Constraints and enforcement
 
