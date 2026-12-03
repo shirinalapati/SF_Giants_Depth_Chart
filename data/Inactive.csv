@@ -1,0 +1,62 @@
+EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent
+1,678495,IL60,2026-02-10,2026-11-02,Recovery from Tommy John surgery,Reinstated from IL60
+2,671345,IL60,2026-02-13,2026-07-12,Recovery from right shoulder surgery,Reinstated from IL60
+3,592858,IL60,2026-02-15,2026-11-02,Recovery from Tommy John surgery,Reinstated from IL60
+4,806185,IL60,2026-03-21,2026-11-02,Tommy John surgery,Reinstated from IL60
+5,656529,IL15,2026-03-22,2026-05-10,Right knee and left shoulder surgery,Reinstated from IL15
+6,666711,IL15,2026-03-22,2026-05-05,Left hamstring strain,Reinstated from IL15
+7,665665,IL60,2026-03-25,2026-06-10,Right hip flexor strain,Reinstated from IL60
+8,676130,IL15,2026-04-02,2026-04-21,Right arm fatigue,Transferred to IL60
+9,664056,IL10,2026-04-12,2026-05-11,Left hamstring strain,Reinstated from IL10
+10,666931,IL10,2026-04-15,2026-04-29,Left wrist hamate fracture,Transferred to IL60
+11,691740,IL10,2026-04-20,2026-05-15,Right elbow ulnar neuritis,Reinstated from IL10
+12,676130,IL60,2026-04-21,2026-11-02,Right arm fatigue,Reinstated from IL before DFA
+13,666931,IL60,2026-04-29,2026-06-20,Left wrist hamate fracture,Reinstated from IL before DFA
+14,669062,IL15,2026-05-01,2026-05-16,Low back strain,Reinstated from IL15
+15,657277,IL15,2026-05-06,2026-05-29,Right knee bursitis,Reinstated from IL15
+16,671218,IL10,2026-05-16,2026-06-28,Right quad strain,Reinstated from IL10
+17,808982,IL10,2026-05-19,2026-05-29,Mid-back strain,Reinstated from IL10
+18,641816,IL15,2026-05-27,2026-06-24,Left hamstring strain,Reinstated from IL15
+19,664056,IL10,2026-05-30,2026-08-19,Left plantar fasciitis,Transferred to IL60
+20,666711,IL60,2026-06-01,2026-11-02,Left hamstring strain,Reinstated from IL60
+21,657424,IL15,2026-06-02,2026-06-17,Right knee inflammation,Reinstated from IL15
+22,676775,IL15,2026-06-11,2026-07-10,Right elbow strain,Reinstated from IL15
+23,691740,IL10,2026-06-26,2026-07-17,Low back strain,Reinstated from IL10
+24,656305,IL10,2026-07-01,2026-08-13,Abdominal strain,Transferred to IL60
+25,657424,IL15,2026-07-04,2026-08-02,Left elbow strain,Transferred to IL60
+26,813841,IL10,2026-07-06,2026-08-04,Left oblique strain,Reinstated from IL10
+27,682674,IL10,2026-07-10,2026-08-11,Left oblique strain,Reinstated from IL10
+28,686790,IL15,2026-07-21,2026-08-11,Right elbow strain,Transferred to IL60
+29,669477,IL10,2026-07-28,2026-08-29,Left knee meniscus tear,Transferred to IL60
+30,683679,IL10,2026-08-01,2026-09-04,Right elbow neuritis,Transferred to IL60
+31,657424,IL60,2026-08-02,2026-10-29,Left elbow strain,Reinstated from IL60
+32,691785,IL10,2026-08-03,2026-09-21,Bone stress reaction in left ulna,Reinstated from IL10
+33,691740,IL10,2026-08-10,2026-08-19,Left knee patella fracture,Transferred to IL60
+34,656305,IL60,2026-08-13,2026-11-02,Abdominal strain,Reinstated from IL60
+35,686790,IL60,2026-08-13,2026-11-02,Right elbow strain,Reinstated from IL60
+36,664056,IL60,2026-08-19,2026-11-02,Left plantar fasciitis,Reinstated from IL60
+37,676775,IL15,2026-08-19,2026-09-03,Right elbow neuritis,Transferred to IL60
+38,691740,IL60,2026-08-19,2026-11-02,Left knee patella fracture,Reinstated from IL60
+39,642715,IL10,2026-08-24,2026-09-28,Left elbow sprain,Reinstated from IL10
+40,664141,IL15,2026-08-24,2026-09-28,Bruised ribs,Reinstated from IL15
+41,682674,IL10,2026-08-24,2026-09-18,Right knee bone bruise,Reinstated from IL10
+42,687931,IL15,2026-08-25,2026-08-26,Left elbow sprain,Transferred to IL60
+43,605288,IL15,2026-08-26,2026-09-01,Right forearm strain,Transferred to IL60
+44,687931,IL60,2026-08-26,2026-11-02,Left elbow sprain,Reinstated from IL60
+45,656529,IL15,2026-08-27,2026-09-19,Left forearm strain,Reinstated from IL15
+46,669477,IL60,2026-08-29,2026-11-02,Left knee meniscus tear,Reinstated from IL60
+47,605288,IL60,2026-09-01,2026-11-02,Right forearm strain,Reinstated from IL60
+48,676775,IL60,2026-09-03,2026-11-02,Right elbow neuritis,Reinstated from IL60
+49,683679,IL60,2026-09-04,2026-11-02,Right elbow neuritis,Reinstated from IL60
+50,646240,IL60,2026-09-13,2026-11-02,Core muscle injury,Reinstated from IL60
+51,657277,IL15,2026-09-15,2026-09-28,Right middle finger blister,Reinstated from IL15
+52,801501,IL10,2026-09-16,2026-09-28,Right oblique strain,Reinstated from IL10
+53,665665,IL15,2026-09-17,2026-09-29,Right oblique strain,Reinstated from IL15
+54,805811,IL7,2026-09-18,2026-09-28,Concussion,Reinstated from IL7
+55,808982,IL10,2026-09-21,2026-09-29,Groin contusion,Reinstated from IL10
+56,694918,IL15,2026-09-22,2026-09-24,Right UCL sprain,Transferred to IL60
+57,694918,IL60,2026-09-24,2026-11-02,Right UCL sprain,Reinstated from IL60
+58,806185,IL60,2027-03-25,2027-11-02,Recovery from Tommy John surgery,Reinstated from IL60
+59,686790,IL60,2027-03-25,2027-11-02,Recovery from Tommy John surgery,Reinstated from IL60
+60,687931,IL60,2027-03-25,2027-11-02,Recovery from Tommy John surgery,Reinstated from IL60
+61,694918,IL60,2027-03-25,2027-11-02,Recovery from Tommy John surgery,Reinstated from IL60

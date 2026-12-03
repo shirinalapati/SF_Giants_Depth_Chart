@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Giants • Depth Chart
+  </title>
+  <link href="/style.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <header>
+   <div class="brand">
+    SF
+    <span>
+     BASEBALL OPERATIONS
+     <br/>
+     <b>
+      GIANTS DEPTH CHART
+     </b>
+    </span>
+   </div>
+  </header>
+  <main>
+   <div class="intro">
+    <div>
+     <p class="eyebrow">
+      SAN FRANCISCO / ROSTER WORKSPACE
+     </p>
+     <h1>
+      Every position.
+      <br/>
+      <em>
+       Next man up.
+      </em>
+     </h1>
+     <p class="subtitle">
+      Shape the depth chart. Move a player, and the order follows.
+     </p>
+    </div>
+    <div class="stats" id="stats">
+    </div>
+   </div>
+   <div aria-label="Chart view" class="tabs view-tabs" role="group">
+    <button aria-pressed="true" class="selected" data-view="full">
+     Depth chart
+    </button>
+    <button aria-pressed="false" data-view="active">
+     26-man Roster
+    </button>
+    <button aria-pressed="false" data-view="forty">
+     40-man Roster
+    </button>
+    <button aria-pressed="false" data-view="il">
+     Inactive
+    </button>
+   </div>
+   <div class="guide" id="guide">
+    Drag a player onto another row, use the arrows. Changes save automatically.
+   </div>
+   <div hidden="" id="error" role="alert">
+   </div>
+   <div class="board" id="board">
+   </div>
+   <footer>
+    <span>
+     SF / DEPTH CHART
+    </span>
+   </footer>
+  </main>
+  <dialog aria-labelledby="add-title" id="add-dialog">
+   <div class="modal-head">
+    <h2 id="add-title">
+     Add player
+    </h2>
+    <button aria-label="Close add player" id="close-add">
+     ✕
+    </button>
+   </div>
+   <div class="tabs">
+    <button class="selected" data-scope="roster">
+     Depth
+    </button>
+    <button data-scope="all">
+     All players
+    </button>
+   </div>
+   <p id="picker-help">
+    Choose a roster player to assign another position.
+   </p>
+   <input aria-label="Search players to add" id="player-query" placeholder="Search by name" type="search"/>
+   <p class="meta">
+    Adds at the end of this position. You can rearrange the order afterward.
+   </p>
+   <div aria-live="polite" id="picker-status" role="status">
+   </div>
+   <div id="picker-results">
+   </div>
+   <p class="meta">
+    Search the supplied MLB and MiLB player catalog by name.
+   </p>
+  </dialog>
+  <dialog aria-labelledby="move-title" id="move-dialog">
+   <div class="modal-head">
+    <div class="player-menu-heading">
+     <h2 id="move-title">
+      Roster move
+     </h2>
+     <button aria-label="Edit jersey number" id="edit-number" title="Edit jersey number">
+      # Edit
+     </button>
+    </div>
+    <button id="close-move">
+     Cancel
+    </button>
+   </div>
+   <div hidden="" id="number-editor">
+    <label>
+     Jersey number
+     <input aria-describedby="number-help" id="jersey-number" inputmode="numeric" maxlength="2" placeholder="0–99" type="text"/>
+    </label>
+    <small id="number-help">
+     Leave blank for no number.
+    </small>
+    <button id="save-number">
+     Save number
+    </button>
+    <button id="cancel-number">
+     Cancel
+    </button>
+    <p id="number-error" role="alert">
+    </p>
+   </div>
+   <section hidden="" id="position-action">
+    <h3>
+     Position assignment
+    </h3>
+    <button id="confirm-remove">
+     Remove position
+    </button>
+    <p id="remove-error" role="alert">
+    </p>
+   </section>
+   <section id="status-section">
+    <h3 id="status-heading">
+     Change roster status
+    </h3>
+    <p id="current-status">
+    </p>
+    <label id="destination-field">
+     Destination / Action:
+     <select id="move-target">
+      <option value="depth">
+       Add New Position
+      </option>
+      <option value="active">
+       26-man Roster
+      </option>
+      <option value="reserve">
+       Option to 40-man Roster
+      </option>
+      <option value="IL7">
+       7-day Concussion List
+      </option>
+      <option value="IL10">
+       10-day Injured List
+      </option>
+      <option value="IL15">
+       15-day Injured List
+      </option>
+      <option value="IL60">
+       60-day Injured List
+      </option>
+      <option value="DFA">
+       DFA / Trade
+      </option>
+     </select>
+    </label>
+    <p hidden="" id="position-destination">
+     Destination / Action: Add New Position
+    </p>
+    <label class="form-line" hidden="" id="il-date-field">
+     <span id="il-date-label">
+      Inactive Start Date:
+     </span>
+     <input id="move-date" type="date"/>
+    </label>
+    <label class="form-line" hidden id="il-end-field">
+     Inactive End Date:
+     <input id="move-end-date" type="date"/>
+     <small class="meta">Expected return date; update it if the placement changes.</small>
+    </label>
+    <label class="form-line" id="injury-input">
+     Injury description
+     <input id="move-description" maxlength="300"/>
+    </label>
+    <p id="projected" role="status">
+    </p>
+    <div id="corresponding">
+     <p id="corresponding-help">
+     </p>
+     <div id="outgoing-rows">
+     </div>
+    </div>
+    <p id="move-error" role="alert">
+    </p>
+    <button id="save-move">
+     Save move
+    </button>
+    <p class="meta" id="move-note">
+     All changes save together. Inactive placements keep their history. DFA / Trade removes the player from depth and both rosters.
+    </p>
+   </section>
+  </dialog>
+  <script defer="" src="/js/state.js">
+  </script>
+  <script defer="" src="/js/depth.js">
+  </script>
+  <script defer="" src="/js/picker.js">
+  </script>
+  <script defer="" src="/js/moves.js">
+  </script>
+  <script defer="" src="/js/summaries.js">
+  </script>
+  <script defer="" src="/js/player-menu.js">
+  </script>
+  <script defer="" src="/js/events.js">
+  </script>
+ </body>
+</html>
