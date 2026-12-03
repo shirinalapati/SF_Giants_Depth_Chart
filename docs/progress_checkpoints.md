@@ -14,7 +14,7 @@ local (Pacific). Each team member should add which parts they did before submitt
 | Dec 1, 2026, 18:31 | Demo data: `SFDepth.csv` reordered | entry time of `data/SFDepth.csv` |
 | Dec 2, 2026, 16:38–19:59 | Test fixes, presentation mode, PDF export, ER diagram image, BCNF check, report, hosted copy | Git commits `dd0d83c` to `c0cd5e3` |
 | Dec 2, 2026, 17:07–21:35 | Partner's final changes: November 2 default end date, required return dates, inactive start/description editor, restricted destinations, depth rank dropdown, second corresponding move, TBD events, RP order in `SFDepth.csv` | `giants-depth-chart-project.zip` entry times |
-| Dec 2, 2026, from 22:00 | Final version merged, tests passing, seed SQL regenerated | Git merge commit |
+| Dec 2, 2026, from 22:00 | Final version merged and tested; slides, report and hosted copy updated | Git merge commit `ee2e1e4` and the commits after it |
 
 ## November 26, 2026 — Python/SQLite version
 
@@ -121,3 +121,5 @@ Done with the help of Claude Code, an AI coding assistant; see `git log` for eac
 - Regenerated `db/initialize_data.sql` from the final CSVs; the CSV files were not changed.
 - Corrected the documented starting counts to what the app shows with these CSVs:
   26 + 4 and 36 + 4 Inactive, and 40/40 for 40-man capacity before March 25, 2027.
+- Updated the presentation, the report and both PDFs, and redeployed the Railway
+  copy (22:27).

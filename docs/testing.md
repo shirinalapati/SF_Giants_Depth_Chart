@@ -107,16 +107,21 @@ and checked for clipped text.
 
 ## Hosted copy on Railway — passed (December 2, 2026)
 
-Deployed from this folder with `railway up` (Dockerfile build, Java 17), then checked
-at https://sf-giants-depth-chart-production.up.railway.app:
+First deployed at 19:53, then redeployed at 22:27 with the merged final version, both
+times from this folder with `railway up` (Dockerfile build, Java 17). The redeploy was
+checked at https://sf-giants-depth-chart-production.up.railway.app:
 
 - `/`, `/present.html` and `/js/slides.js` return 200; `/db/giants.db` returns 404.
 - `/api/stats`: five tables with 15, 7,869, 40, 56 and 61 rows, no NULL values.
 - `/api/data`: today is 2026-12-02 (Pacific, while UTC was already December 3);
-  26 active, 36 on the 40-man roster, 4 inactive, the same as a local run.
+  26 active and 36 on the 40-man roster plus 4 on the 60-day IL, the same as a local
+  run. The partner's data is live: RP ranks 7 and 8 are swapped, and the planned
+  IL60 EndEvents read TBD.
 - A same-origin save (`POST /api/number`, unchanged jersey number) returns 200; the
-  same request with `Origin: https://evil.example` returns 400.
-- Headless Chrome screenshots of the depth chart and slide 10 rendered correctly.
+  same request with `Origin: https://evil.example` returns 400. The new
+  `POST /api/inactive-start` answers an active player with its own 400 message.
+- Headless Chrome screenshots of the depth chart (26/26, 40/40, 11 positions) and
+  slide 10 rendered correctly.
 
 The hosted mode was also run locally first (`--public` on port 8091 with a public
 `Host` header): page 200, same-origin save 200, cross-site save 400.
