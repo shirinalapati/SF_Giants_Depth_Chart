@@ -43,7 +43,7 @@
    </div>
    <div aria-label="Chart view" class="tabs view-tabs" role="group">
     <button aria-pressed="true" class="selected" data-view="full">
-     Depth chart
+     Depth Chart
     </button>
     <button aria-pressed="false" data-view="active">
      26-man Roster
@@ -56,7 +56,7 @@
     </button>
    </div>
    <div class="guide" id="guide">
-    Drag a player onto another row, use the arrows. Changes save automatically.
+    Drag a player onto another row or use the arrows (↑ / ↓). Changes save automatically.
    </div>
    <div hidden="" id="error" role="alert">
    </div>
@@ -71,9 +71,9 @@
   <dialog aria-labelledby="add-title" id="add-dialog">
    <div class="modal-head">
     <h2 id="add-title">
-     Add player
+     Add Player
     </h2>
-    <button aria-label="Close add player" id="close-add">
+    <button aria-label="Close Add Player" id="close-add">
      ✕
     </button>
    </div>
@@ -82,15 +82,15 @@
      Depth
     </button>
     <button data-scope="all">
-     All players
+     All Players
     </button>
    </div>
    <p id="picker-help">
     Choose a roster player to assign another position.
    </p>
-   <input aria-label="Search players to add" id="player-query" placeholder="Search by name" type="search"/>
+   <input aria-label="Search Players to Add" id="player-query" placeholder="Search by Name" type="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"/>
    <p class="meta">
-    Adds at the end of this position. You can rearrange the order afterward.
+    Select a player (+ Add), then choose their depth rank. The last rank is selected by default.
    </p>
    <div aria-live="polite" id="picker-status" role="status">
    </div>
@@ -104,9 +104,9 @@
    <div class="modal-head">
     <div class="player-menu-heading">
      <h2 id="move-title">
-      Roster move
+      Roster Move
      </h2>
-     <button aria-label="Edit jersey number" id="edit-number" title="Edit jersey number">
+     <button aria-label="Edit Jersey Number" id="edit-number" title="Edit Jersey Number">
       # Edit
      </button>
     </div>
@@ -116,14 +116,14 @@
    </div>
    <div hidden="" id="number-editor">
     <label>
-     Jersey number
+     Jersey Number:
      <input aria-describedby="number-help" id="jersey-number" inputmode="numeric" maxlength="2" placeholder="0–99" type="text"/>
     </label>
     <small id="number-help">
      Leave blank for no number.
     </small>
     <button id="save-number">
-     Save number
+     Save Number
     </button>
     <button id="cancel-number">
      Cancel
@@ -133,43 +133,64 @@
    </div>
    <section hidden="" id="position-action">
     <h3>
-     Position assignment
+     Position Assignment
     </h3>
     <button id="confirm-remove">
-     Remove position
+     Remove Position
     </button>
     <p id="remove-error" role="alert">
     </p>
    </section>
+   <section id="inactive-start-section" hidden>
+    <h3>Edit Inactive Information</h3>
+    <label class="form-line" for="inactive-start-date"><span id="inactive-start-label">Inactive Start Date:</span>
+     <input id="inactive-start-date" type="date"/>
+    </label>
+    <label class="form-line" id="inactive-description-field" hidden>Description:
+     <input id="inactive-description" maxlength="300"/>
+    </label>
+    <button id="save-inactive-start">Save Info</button>
+    <p id="inactive-start-error" role="alert"></p>
+   </section>
    <section id="status-section">
     <h3 id="status-heading">
-     Change roster status
+     Change Roster Status
     </h3>
     <p id="current-status">
     </p>
+    <label class="form-line" id="depth-rank-field" hidden>
+     Depth Rank:
+     <select id="depth-rank" aria-label="Depth Rank"></select>
+    </label>
     <label id="destination-field">
-     Destination / Action:
+     Action / Destination:
      <select id="move-target">
       <option value="depth">
        Add New Position
       </option>
       <option value="active">
-       26-man Roster
+       Add to 26-man Roster
       </option>
       <option value="reserve">
        Option to 40-man Roster
       </option>
       <option value="IL7">
-       7-day Concussion List
+       Place on 7-day Concussion List
       </option>
       <option value="IL10">
-       10-day Injured List
+       Place on 10-day Injured List
       </option>
       <option value="IL15">
-       15-day Injured List
+       Place on 15-day Injured List
       </option>
       <option value="IL60">
-       60-day Injured List
+       Place on 60-day Injured List
+      </option>
+      <option value="Paternity">
+       Place on Paternity List
+      </option>
+      <option value="Restricted">
+       Place on Restricted List
       </option>
       <option value="DFA">
        DFA / Trade
@@ -177,7 +198,7 @@
      </select>
     </label>
     <p hidden="" id="position-destination">
-     Destination / Action: Add New Position
+     Action / Destination: Add New Position
     </p>
     <label class="form-line" hidden="" id="il-date-field">
      <span id="il-date-label">
@@ -185,17 +206,12 @@
      </span>
      <input id="move-date" type="date"/>
     </label>
-    <label class="form-line" hidden id="il-end-field">
-     Inactive End Date:
-     <input id="move-end-date" type="date"/>
-     <small class="meta">Expected return date; update it if the placement changes.</small>
-    </label>
     <label class="form-line" id="injury-input">
-     Injury description
+     Description:
      <input id="move-description" maxlength="300"/>
     </label>
-    <p id="projected" role="status">
-    </p>
+    <div id="projected" role="status">
+    </div>
     <div id="corresponding">
      <p id="corresponding-help">
      </p>
@@ -205,7 +221,7 @@
     <p id="move-error" role="alert">
     </p>
     <button id="save-move">
-     Save move
+     Save Move
     </button>
     <p class="meta" id="move-note">
      All changes save together. Inactive placements keep their history. DFA / Trade removes the player from depth and both rosters.

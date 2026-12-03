@@ -66,6 +66,7 @@ final class WebServer implements AutoCloseable {
                     switch (path) {
                         case "/api/roster" -> RosterService.change(db, request, today);
                         case "/api/number" -> RosterService.updateNumber(db, request);
+                        case "/api/inactive-start" -> RosterService.updateInactiveStart(db, request, today);
                         case "/api/remove" -> ChartRepository.removePosition(db, Input.integer(request, "playerId"), Input.text(request, "position", ""));
                         case "/api/reorder" -> ChartRepository.reorder(db, Input.text(request, "position", ""), Input.ids(request, "ids"), Input.ids(request, "expected"));
                         default -> throw new IllegalArgumentException("Unknown action");

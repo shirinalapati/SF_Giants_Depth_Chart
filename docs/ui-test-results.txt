@@ -1,11 +1,3 @@
-Summary checks passed: unique membership, SP/RP precedence, automatic Utility, IL details, read-only summaries, default injury display, and unchanged ranks.
-New UI checks passed: combined menu, badges, no rank dropdown/export/reason, four IL sections, and 60-day exclusion.
-Polish checks passed: badge placement, active counts, Savant links, and compact number editor.
-Contextual choices and IL-only date markup passed.
-Corresponding move checks passed: capacity requirement and optional IL replacement.
-Current status, no undo/status feed, and capacity-specific corresponding choices passed.
-Position-only choices and option/call-up pairing passed.
-Clean player display and optional external-player corresponding moves passed.
-Inactive grouping, counts, ordering, empty sections, catcher/DH separation and destination order passed.
-Inactive date labels and concussion description reset passed.
-Java migration UI checks passed: clean headings, date boundaries, and no-number sentinel.
+PASS Roster summary membership, grouping and capacity counts
+PASS Rank selection, corresponding moves, capacity and recommendations
+PASS Inactive forms and date/description behavior

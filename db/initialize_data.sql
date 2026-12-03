@@ -8036,8 +8036,8 @@ INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEve
 INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (55,808982,'IL10','2026-09-21','2026-09-29','Groin contusion','Reinstated from IL10');
 INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (56,694918,'IL15','2026-09-22','2026-09-24','Right UCL sprain','Transferred to IL60');
 INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (57,694918,'IL60','2026-09-24','2026-11-02','Right UCL sprain','Reinstated from IL60');
-INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (58,806185,'IL60','2027-03-25','2027-11-02','Recovery from Tommy John surgery','Reinstated from IL60');
-INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (59,686790,'IL60','2027-03-25','2027-11-02','Recovery from Tommy John surgery','Reinstated from IL60');
-INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (60,687931,'IL60','2027-03-25','2027-11-02','Recovery from Tommy John surgery','Reinstated from IL60');
-INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (61,694918,'IL60','2027-03-25','2027-11-02','Recovery from Tommy John surgery','Reinstated from IL60');
+INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (58,806185,'IL60','2027-03-25','2027-11-02','Recovery from Tommy John surgery','TBD');
+INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (59,686790,'IL60','2027-03-25','2027-11-02','Recovery from Tommy John surgery','TBD');
+INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (60,687931,'IL60','2027-03-25','2027-11-02','Recovery from Tommy John surgery','TBD');
+INSERT INTO Inactive (EntryID,PlayerID,Type,StartDate,EndDate,Description,EndEvent) VALUES (61,694918,'IL60','2027-03-25','2027-11-02','Recovery from Tommy John surgery','TBD');
 COMMIT;

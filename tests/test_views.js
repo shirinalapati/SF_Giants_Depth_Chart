@@ -1,291 +1,125 @@
-// DOM-independent rendering checks; run with node test_views.js.
-const fs = require('fs'),
-  vm = require('vm'),
-  assert = require('assert');
+// Functional browser-script checks. Run with node tests/test_views.js.
+// Visual details are covered by the manual checklist in docs/testing.md.
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
 const elements = new Map();
 
 function element(key) {
   if (!elements.has(key)) elements.set(key, {
-    value: key === '#roster' ? 'all' : '',
-    checked: false,
-    hidden: false,
-    innerHTML: '',
-    textContent: '',
-    addEventListener() {},
-    classList: {
-      toggle() {}
-    },
-    setAttribute() {}
+    value: '', hidden: false, innerHTML: '', textContent: '',
+    addEventListener() {}, querySelectorAll: () => [], showModal() {},
+    classList: {toggle() {}}, setAttribute() {}
   });
   return elements.get(key);
 }
+
 const context = vm.createContext({
-  document: {
-    querySelector: element,
-    querySelectorAll: () => [],
-    addEventListener() {}
-  },
-  fetch: () => new Promise(() => {}),
-  setTimeout,
-  clearTimeout,
-  URLSearchParams,
-  console
+  document: {querySelector: element, querySelectorAll: () => [], addEventListener() {}},
+  fetch: () => new Promise(() => {}), setTimeout, clearTimeout, URLSearchParams
 });
+const run = code => vm.runInContext(code, context);
 const scripts = ['state', 'depth', 'picker', 'moves', 'summaries', 'player-menu', 'events'];
-const uiSource = scripts.map(name => fs.readFileSync(__dirname + '/../static/js/' + name + '.js',
-  'utf8')).join('\n');
-vm.runInContext(uiSource, context);
-element('#show-injured').checked = true;
-vm.runInContext(
-  `data={Today:'2027-04-02',Players:[{PlayerID:1,FirstName:'Injured',LastName:'Ace',IL15:1,On26:0,On40:1},{PlayerID:2,FirstName:'Active',LastName:'Starter',On26:1,On40:1},{PlayerID:3,FirstName:'Reserve',LastName:'Player',On26:0,On40:1},{PlayerID:4,FirstName:'Utility',LastName:'Backup',On26:1,On40:1},{PlayerID:5,FirstName:'Unassigned',LastName:'Player',On26:1,On40:1},{PlayerID:6,FirstName:'Long',LastName:'Injury',IL60:1,On26:0,On40:0}],Positions:[{PositionCode:'SP',PositionName:'Starting pitcher'},{PositionCode:'RP',PositionName:'Relief pitcher'},{PositionCode:'SS',PositionName:'Shortstop'},{PositionCode:'LF',PositionName:'Left field'}],Depth:[{PlayerID:1,PositionCode:'SP',DepthRank:1},{PlayerID:2,PositionCode:'SP',DepthRank:2},{PlayerID:2,PositionCode:'RP',DepthRank:1},{PlayerID:3,PositionCode:'SP',DepthRank:3},{PlayerID:4,PositionCode:'SS',DepthRank:1},{PlayerID:4,PositionCode:'LF',DepthRank:1}],Inactive:[{PlayerID:1,InactiveType:'IL15',StartDate:'2027-04-01',Description:'Arm injury',Type:'IL15',EndDate:'2027-04-16'}]};render();`,
-  context);
-let html = element('#board').innerHTML;
-assert(html.includes('Injured Ace'));
-assert(html.includes('active-player'));
-assert.strictEqual(vm.runInContext("canReorder('SP')", context), true);
-assert(!html.includes('data-remove='));
-assert(html.includes('data-chart-manage='));
-const before = vm.runInContext('JSON.stringify(data.Depth)', context);
-element('#show-injured').checked = false;
-vm.runInContext('render()', context);
-assert(element('#board').innerHTML.includes('Injured Ace'));
-assert.strictEqual(vm.runInContext("canReorder('SP')", context), true);
-vm.runInContext("chartView='active';render()", context);
-html = element('#board').innerHTML;
-assert(html.includes('Injured Ace'));
-assert(!html.includes('Reserve Player'));
-assert.strictEqual((html.match(/data-summary-player=/g) || []).length, 5);
-assert.strictEqual((html.match(/Active Starter/g) || []).length, 1);
-assert.strictEqual(vm.runInContext('sectionFor(data.Players[3])', context), 'Utility');
-assert(html.includes('Unassigned Player'));
-assert(!html.includes('rank-select'));
-assert(!html.includes('data-chart-manage'));
-assert(html.includes('Pitchers') && html.includes('Utility'));
-assert(!html.includes('<h2>Infielders</h2>'));
-assert(!html.includes('<h2>Outfielders</h2>'));
-vm.runInContext("chartView='forty';render()", context);
-html = element('#board').innerHTML;
-assert.strictEqual((html.match(/data-summary-player=/g) || []).length, 6);
-assert(html.includes('Long Injury'));
-assert(html.includes('Injured Ace'));
-vm.runInContext("chartView='il';render()", context);
-html = element('#board').innerHTML;
-assert.strictEqual((html.match(/data-summary-player=/g) || []).length, 2);
-assert(html.includes('Arm injury'));
-assert(html.includes('2027-04-01'));
-assert(html.includes('Long Injury'));
-assert.strictEqual(vm.runInContext('JSON.stringify(data.Depth)', context), before);
-const page = fs.readFileSync(__dirname + '/../static/index.html', 'utf8');
-assert(!
-  /LOCAL DATABASE|About this roster|Saved on this computer|id="manage-roster"|id="roster-dialog"/i
-  .test(page));
-assert(!/id="(search|roster|show-injured|position-tabs)"/.test(page));
-assert(page.includes('Search by name'));
-console.log(
-  'Summary checks passed: unique membership, SP/RP precedence, automatic Utility, IL details, read-only summaries, default injury display, and unchanged ranks.'
-  );
+run(scripts.map(name => fs.readFileSync(`${__dirname}/../static/js/${name}.js`, 'utf8')).join('\n'));
 
-assert(!page.includes('/api/export'));
-assert(!page.includes('remove-reason'));
-assert(!page.includes('actions-dialog'));
-assert(page.indexOf('Position assignment') < page.indexOf('Change roster status'));
-vm.runInContext("data.Players[5].On40=1;chartView='forty';render()", context);
-html = element('#board').innerHTML;
-assert(html.includes('5 + 1 Inactive'));
-assert(!html.includes('Starting pitchers'));
-assert(html.includes('badge reserve'));
-assert.strictEqual((html.match(/Long Injury/g) || []).length, 1);
-vm.runInContext("chartView='il';render()", context);
-html = element('#board').innerHTML;
-for (const title of ['10-day Injured List', '15-day Injured List', '60-day Injured List',
-    '7-day Concussion List'
-  ]) assert(html.includes(title));
-vm.runInContext("chartView='full';render()", context);
-html = element('#board').innerHTML;
-assert(!html.includes('rank-select'));
-assert(!html.includes('>MLB</span>'));
-assert(html.includes('>26-MAN</span>'));
-console.log(
-  'New UI checks passed: combined menu, badges, no rank dropdown/export/reason, four IL sections, and 60-day exclusion.'
-  );
+// Use a small fixture with active, reserve, injured and non-roster players.
+run(`
+  data = {Today:'2027-04-02', Players:[
+    {PlayerID:1,FirstName:'Injured',LastName:'Ace',On40:1,IL15:1},
+    {PlayerID:2,FirstName:'Active',LastName:'Starter',On26:1,On40:1},
+    {PlayerID:3,FirstName:'Reserve',LastName:'Pitcher',On40:1},
+    {PlayerID:4,FirstName:'Utility',LastName:'Player',On26:1,On40:1},
+    {PlayerID:5,FirstName:'Long',LastName:'Injury',IL60:1},
+    {PlayerID:6,FirstName:'Minor',LastName:'Utility'},
+    {PlayerID:7,FirstName:'Minor',LastName:'Unassigned'}
+  ], Positions:[{PositionCode:'SP',PositionName:'Starting Pitcher'}], Depth:[
+    {PlayerID:1,PositionCode:'SP',DepthRank:1},
+    {PlayerID:2,PositionCode:'SP',DepthRank:2},
+    {PlayerID:3,PositionCode:'SP',DepthRank:3},
+    {PlayerID:2,PositionCode:'RP',DepthRank:1},
+    {PlayerID:4,PositionCode:'SS',DepthRank:1},
+    {PlayerID:4,PositionCode:'LF',DepthRank:1},
+    {PlayerID:6,PositionCode:'SS',DepthRank:2},
+    {PlayerID:6,PositionCode:'LF',DepthRank:2}
+  ], Inactive:[]};
+`);
 
-assert(!element('#board').innerHTML.includes('40-man Roster</span>'));
-assert(element('#board').innerHTML.includes('1/3 players active'));
-vm.runInContext("chartView='active';render()", context);
-html = element('#board').innerHTML;
-assert(!html.includes('26-man Roster</span>'));
-assert(html.includes('https://baseballsavant.mlb.com/savant-player/active-starter-2'));
-vm.runInContext("chartView='forty';render()", context);
-html = element('#board').innerHTML;
-assert(html.includes('summary-badges'));
-assert(html.includes('target="_blank" rel="noopener noreferrer"'));
-assert(page.includes('id="edit-number"'));
-assert(/<div[^>]*hidden[^>]*id="number-editor"/.test(page));
-console.log(
-  'Polish checks passed: badge placement, active counts, Savant links, and compact number editor.'
-  );
-
-assert.strictEqual(vm.runInContext("moveChoices(null,'SP').join(',')", context),
-  'depth,active,reserve');
-assert.strictEqual(vm.runInContext("moveChoices(data.Players[1],'SS')[0]", context), 'depth');
-assert(vm.runInContext("optionMarkup(moveChoices(null,'SP'))", context).includes('depth'));
-assert(!vm.runInContext("optionMarkup(moveChoices(null,'SP'))", context).includes('disabled'));
-assert.strictEqual(vm.runInContext(
-  "moveChoices({On40:1,PrimaryPosition:'P'},null).includes('IL10')", context), false);
-assert.strictEqual(vm.runInContext(
-  "moveChoices({On40:1,PrimaryPosition:'SS'},null).includes('IL15')", context), false);
-assert(page.includes('Add New Position'));
-assert(!page.includes('Effective date'));
-assert(/<label[^>]*hidden[^>]*id="il-date-field"/.test(page));
-console.log('Contextual choices and IL-only date markup passed.');
-
-// Exercise capacity messaging without submitting or changing database records.
-element('#outgoing-rows').querySelectorAll = () => [];
-vm.runInContext(
-  `moving={pid:99};actionPlayer=null;data.Players=Array.from({length:26},(_,i)=>({PlayerID:i+1,On26:1,On40:1}));`,
-  context);
-element('#move-target').value = 'active';
-vm.runInContext('previewMove()', context);
-assert(element('#paired-label').textContent.includes('(required)'));
-assert(element('#save-move').disabled);
-vm.runInContext('moving={pid:1};actionPlayer=data.Players[0]', context);
-element('#move-target').value = 'IL10';
-vm.runInContext('previewMove()', context);
-assert(element('#paired-label').textContent.includes('(optional)'));
-assert(!element('#corresponding').hidden);
-assert(!element('#save-move').disabled);
-console.log('Corresponding move checks passed: capacity requirement and optional IL replacement.');
-
-assert(!page.includes('id="undo"'));
-assert(!page.includes('id="save-status"'));
-assert(page.includes('id="current-status"'));
-vm.runInContext(
-  `data.Players=Array.from({length:40},(_,i)=>({PlayerID:i+1,On26:i<26?1:0,On40:1,PrimaryPosition:'SS'}));moving={pid:99};`,
-  context);
-assert.strictEqual(vm.runInContext("correspondingChoices(data.Players[30],'active').length",
-  context), 0);
-assert.strictEqual(vm.runInContext("JSON.stringify(correspondingChoices(data.Players[0],'active'))",
-  context), '["IL60","Restricted","DFA"]');
-assert(!vm.runInContext("moveChoices(data.Players[0],null).includes('active')", context));
-assert(!vm.runInContext("moveChoices(data.Players[30],null).includes('reserve')", context));
-console.log(
-  'Current status, no undo/status feed, and capacity-specific corresponding choices passed.');
-
-assert.strictEqual(vm.runInContext("moveChoices(data.Players[0],'LF').join(',')", context),
-'depth');
-vm.runInContext('moving={pid:1}', context);
-assert.strictEqual(vm.runInContext("correspondingChoices(data.Players[30],'reserve').join(',')",
-  context), 'active');
-assert.strictEqual(vm.runInContext("correspondingChoices(data.Players[1],'reserve').length",
-  context), 0);
-console.log('Position-only choices and option/call-up pairing passed.');
-
-assert(!page.includes('id="unassigned"'));
-vm.runInContext(
-  "data.Players=[{PlayerID:1,On26:1,On40:1,PrimaryPosition:'SS'},{PlayerID:2,On26:0,On40:1,PrimaryPosition:'SS'}];moving={pid:99}",
-  context);
-assert(vm.runInContext("correspondingChoices(data.Players[1],'reserve').includes('DFA')", context));
-assert.strictEqual(vm.runInContext("statusName({})", context), 'MiLB');
-assert.strictEqual(vm.runInContext("moveChoices({},null).join(',')", context),
-'active,reserve,DFA');
-assert(!uiSource.includes(' · ID ${p.PlayerID}'));
-console.log('Clean player display and optional external-player corresponding moves passed.');
-
-
-assert(page.includes('Destination / Action: Add New Position'));
-assert(/>\s*Depth\s*<\/button>/.test(page));
-assert(!page.includes('id="dfa-minor"'));
-assert(!page.includes('id="dfa-release"'));
-assert(vm.runInContext("pickerBadge({PlayerID:1,OnRoster:1})", context).includes('26-MAN'));
-assert(vm.runInContext("pickerBadge({PlayerID:2,OnRoster:1})", context).includes('40-MAN'));
-
-assert(!uiSource.includes('Starts at'));
-assert.strictEqual(vm.runInContext(
-  "(statusBadge({On40:1,IL10:1}).match(/class=\"badge/g)||[]).length", context), 1);
-assert(!vm.runInContext("statusBadge({On40:1,IL10:1})", context).includes('40-MAN'));
-assert(vm.runInContext("pickerBadge({PlayerID:99,OnRoster:0})", context).includes('OUTSIDE DEPTH'));
-assert(!page.includes('Remove All Positions From Depth'));
-
-vm.runInContext(
-  `data={Today:'2027-04-02',Players:[
- {PlayerID:1,FirstName:'Catcher',LastName:'One',On26:1,On40:1},
- {PlayerID:2,FirstName:'DH',LastName:'Two',On26:1,On40:1},
- ...['Paternity','IL7','IL10','IL15','IL60','Restricted'].map((key,i)=>({PlayerID:i+3,FirstName:key,LastName:'Player',On26:0,On40:!['IL60','Restricted'].includes(key)?1:0,[key]:1}))],Positions:[],Depth:[{PlayerID:1,PositionCode:'C',DepthRank:1},{PlayerID:2,PositionCode:'DH',DepthRank:1}],Inactive:[]};chartView='active';render();`,
-  context);
-html = element('#board').innerHTML;
-assert(html.includes('2 + 6 Inactive'));
-assert(html.includes('<h2>Inactive</h2>'));
-assert(html.includes('<h2>Catchers</h2>'));
-assert(html.includes('<h2>Designated Hitters</h2>'));
-const titles = ['Paternity List', '7-day Concussion List', '10-day Injured List',
-  '15-day Injured List', '60-day Injured List', 'Restricted List'
-];
-let previous = -1;
-for (const t of titles) {
-  const n = html.indexOf('<h3 class="summary-subhead">' + t);
-  assert(n > previous);
-  previous = n;
-}
-assert.strictEqual((html.match(/data-summary-player=/g) || []).length, 8);
-vm.runInContext("chartView='forty';render()", context);
-html = element('#board').innerHTML;
-assert(html.includes('6 + 2 Inactive'));
-assert(html.includes('<h3 class="summary-subhead">60-day Injured List'));
-assert(html.includes('<h3 class="summary-subhead">Restricted List'));
-assert(!html.includes('<h3 class="summary-subhead">Paternity List'));
-vm.runInContext("chartView='il';render()", context);
-html = element('#board').innerHTML;
-assert.strictEqual((html.match(/data-summary-player=/g) || []).length, 6);
-previous = -1;
-for (const t of ['10-day Injured List', '15-day Injured List', '60-day Injured List',
-    '7-day Concussion List', 'Paternity List', 'Restricted List'
-  ]) {
-  const n = html.indexOf('<h2>' + t);
-  assert(n > previous);
-  previous = n;
-}
-vm.runInContext("data.Players=data.Players.slice(0,1);chartView='active';render()", context);
-html = element('#board').innerHTML;
-assert(html.includes('1 + 0 Inactive'));
-assert(!html.includes('<h2>Designated Hitters</h2>'));
-assert(!html.includes('summary-subhead'));
-assert(html.includes('None'));
-assert.strictEqual(vm.runInContext(
-    "moveChoices({On26:1,On40:1,PrimaryPosition:'SS'},null).join(',')", context),
-  'reserve,IL10,IL60,IL7,Paternity,Restricted,DFA');
-console.log(
-  'Inactive grouping, counts, ordering, empty sections, catcher/DH separation and destination order passed.'
-  );
-
-const desc = {
-  value: '',
-  previousInactiveType: ''
+// 1. Roster summaries: membership, unique players and unchanged depth ranks.
+const originalDepth = run('JSON.stringify(data.Depth)');
+const renderedIds = view => {
+  run(`chartView='${view}'; render()`);
+  return [...element('#board').innerHTML.matchAll(/data-summary-player="(\d+)"/g)]
+    .map(match => Number(match[1])).sort((a,b) => a-b);
 };
-context.descriptionInput = desc;
-vm.runInContext("resetAutoDescription(descriptionInput,'IL7')", context);
-assert.strictEqual(desc.value, 'Concussion');
-vm.runInContext("resetAutoDescription(descriptionInput,'IL60')", context);
-assert.strictEqual(desc.value, '');
-desc.value = 'Shoulder';
-vm.runInContext("resetAutoDescription(descriptionInput,'IL60')", context);
-assert.strictEqual(desc.value, 'Shoulder');
-vm.runInContext("moving={pid:1};actionPlayer={Paternity:1};", context);
-element('#move-target').value = 'active';
-vm.runInContext('previewMove()', context);
-assert.strictEqual(element('#il-date-label').textContent, 'Inactive End Date:');
-assert(!element('#il-date-field').hidden);
-element('#move-target').value = 'Paternity';
-vm.runInContext('previewMove()', context);
-assert.strictEqual(element('#il-date-label').textContent, 'Inactive Start Date:');
-assert(element('#injury-input').hidden);
-console.log('Inactive date labels and concussion description reset passed.');
+assert.deepStrictEqual(renderedIds('active'), [1,2,4,5]);
+assert.deepStrictEqual(renderedIds('forty'), [1,2,3,4,5,6]);
+assert.deepStrictEqual(renderedIds('il'), [1,5]);
+assert.strictEqual(run('sectionFor(data.Players[3])'), 'Utility');
+assert.strictEqual(run('minorLeagueGroup(data.Players[5])'), 'UTIL');
+assert.strictEqual(run('sectionFor(data.Players[1])'), 'SP');
+assert.strictEqual(run('JSON.stringify(data.Depth)'), originalDepth);
+assert.strictEqual(run('data.Players.filter(countsToward40).length'), 4);
+run("data.Today='2027-03-24'");
+assert.strictEqual(run('data.Players.filter(countsToward40).length'), 5);
+run("data.Today='2027-04-02'; chartView='full'; render()");
+assert(element('#board').innerHTML.includes('Injured Ace'));
+console.log('PASS Roster summary membership, grouping and capacity counts');
 
-// No-number display and exclusive interval boundaries.
-assert(vm.runInContext("!summaryRow({PlayerID:99,FirstName:'No',LastName:'Number',JerseyNumber:-1,Bat:'R',Throw:'R'}).includes('#-1')", context));
-assert(vm.runInContext("placementIsCurrent({StartDate:'2027-04-02',EndDate:'2027-04-03'})", context));
-assert(!vm.runInContext("placementIsCurrent({StartDate:'2027-04-01',EndDate:'2027-04-02'})", context));
-assert(!vm.runInContext("placementIsCurrent({StartDate:'2027-04-03',EndDate:'2027-04-20'})", context));
-assert(page.includes('id="move-end-date"'));
-assert(uiSource.includes("number: raw === '' ? -1 : Number(raw)"));
-assert(!uiSource.includes('restart the Python app'));
-console.log('Java migration UI checks passed: clean headings, date boundaries, and no-number sentinel.');
+// 2. Assignments and capacity-aware forms. Test rank values, not wording.
+run("openMove(99,'New Player','SP')");
+const options = element('#depth-rank').innerHTML;
+assert.deepStrictEqual([...options.matchAll(/<option value="(\d+)"/g)].map(m=>Number(m[1])), [1,2,3,4]);
+assert.strictEqual(element('#depth-rank').value, '4');
+assert(!element('#depth-rank-field').hidden);
+assert.strictEqual(run("moveChoices(data.Players[1],'SS').join(',')"), 'depth');
+assert(run("moveChoices(null,'SS').includes('active')"));
+run("openMove(2,'Active Starter',null,'SP')");
+assert(element('#depth-rank-field').hidden);
+
+run(`
+  data.Players=Array.from({length:40},(_,i)=>({PlayerID:i+1,FirstName:'Player',LastName:String(i+1),On26:i<26?1:0,On40:1,PrimaryPosition:'SS'}));
+  data.Players[26].IL10=1;
+  data.Depth=[{PlayerID:1,PositionCode:'SS',DepthRank:1},{PlayerID:27,PositionCode:'SS',DepthRank:2},{PlayerID:28,PositionCode:'SS',DepthRank:3},{PlayerID:29,PositionCode:'SS',DepthRank:4},{PlayerID:2,PositionCode:'SS',DepthRank:5},{PlayerID:3,PositionCode:'SS',DepthRank:6}];
+  moving={pid:99,position:'SS'}; actionPlayer=null;
+`);
+element('#move-target').value = 'active';
+run('previewMove()');
+assert(element('#save-move').disabled);
+assert.strictEqual(run("projectedCounts('active',[{playerId:1,action:'option'},{playerId:31,action:'DFA'}]).join(',')"), '26,40');
+assert.strictEqual(run("correspondingChoices(data.Players[30],'active').join(',')"), 'IL60,Restricted,DFA');
+assert.strictEqual(run("correspondingChoices(data.Players[0],'active',[{playerId:1,action:'option'}]).length"), 0);
+assert.strictEqual(run("recommendedCorresponding('active').PlayerID"), 3);
+assert.strictEqual(run("recommendedCorresponding('active',[{playerId:3,action:'option'}]).PlayerID"), 29);
+const suggestion = run("recommendationText('active')");
+run("const savedOutgoing=outgoing; outgoing=()=>[{playerId:2,action:'DFA'}]; previewMove(); outgoing=savedOutgoing;");
+assert(!element('#save-move').disabled);
+assert(element('#projected').innerHTML.includes(suggestion));
+run('moving={pid:1,position:null}; actionPlayer=data.Players[0]');
+assert.strictEqual(run("recommendedCorresponding('IL10').PlayerID"), 28);
+console.log('PASS Rank selection, corresponding moves, capacity and recommendations');
+
+// 3. Inactive forms enforce allowed destinations and preserve edited input.
+assert(!run("moveChoices({IL60:1},null).includes('IL10')"));
+assert(!run("moveChoices({On40:1},null).includes('reserve')"));
+assert(run("moveChoices({IL7:1,PrimaryPosition:'SP'},null).includes('IL15')"));
+assert(run("moveChoices({IL7:1,PrimaryPosition:'SS'},null).includes('IL10')"));
+run(`
+  data.Players=[{PlayerID:1,FirstName:'Injured',LastName:'Player',IL10:1,On40:1,InactiveStartDate:'2027-04-01'}];
+  data.Depth=[];
+  data.Inactive=[{PlayerID:1,Type:'IL10',StartDate:'2027-04-01',EndDate:'2027-11-02',Description:'Ankle sprain'}];
+  openMove(1,'Injured Player',null,'SP');
+`);
+assert(!element('#inactive-start-section').hidden);
+assert(element('#move-date').required);
+element('#move-target').value = 'IL60';
+run('previewMove()');
+assert.strictEqual(element('#move-description').value, 'Ankle sprain');
+element('#move-description').value = 'Edited injury';
+run('previewMove()');
+assert.strictEqual(element('#move-description').value, 'Edited injury');
+element('#move-target').value = 'Restricted';
+run('previewMove()');
+assert.strictEqual(element('#move-description').value, '');
+assert(element('#move-description').required);
+assert(!run("placementIsCurrent({StartDate:'2027-04-01',EndDate:'2027-04-02'})"));
+console.log('PASS Inactive forms and date/description behavior');

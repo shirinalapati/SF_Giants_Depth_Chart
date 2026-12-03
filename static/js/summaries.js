@@ -52,7 +52,7 @@ function summaryRow(player) {
   const placements = data.Inactive.filter(row => row.PlayerID === player.PlayerID && placementIsCurrent(row));
   const positions = positionsFor(player).join(' / ') || 'No positions assigned';
   const jersey = player.JerseyNumber < 0 ? '' : `#${player.JerseyNumber}`;
-  const badgeClass = isInactive ? 'il' : player.On40 && !player.On26 ? 'reserve' : '';
+  const badgeClass = isInactive ? 'il' : player.On26 ? '' : player.On40 ? 'reserve' : 'minor';
   const showBadge = chartView !== 'active' || isInactive;
   const badge = showBadge
     ? `<div class="summary-badges"><span class="badge ${badgeClass}">${statusName(player)}</span></div>`
@@ -61,7 +61,7 @@ function summaryRow(player) {
   if (isInactive) {
     const description = placements.map(placement =>
       esc(placement.StartDate)
-      + (['Paternity', 'Restricted'].includes(placement.Type) ? '' : '<br>' + esc(placement.Description))
+      + '<br>' + esc(placement.Description)
     ).join('<br>') || 'Inactive details not recorded';
     details = `<div class="injury-detail">${description}</div>`;
   }
@@ -98,6 +98,31 @@ function inactiveGroups(players, keys) {
     if (!group.length) return '';
     return `<h3 class="summary-subhead">${moveLabels[key]}</h3>${group.map(summaryRow).join('')}`;
   }).join('');
+}
+
+// Non-roster depth is separate from both MLB roster counts and inactive lists.
+function minorLeagueGroup(player) {
+  const positions = positionsFor(player);
+  if (positions.some(code => groups.pitching.includes(code))) return 'P';
+  const infield = positions.some(code => ['1B', '2B', '3B', 'SS'].includes(code));
+  const outfield = positions.some(code => groups.outfield.includes(code));
+  if (infield && outfield) return 'UTIL';
+  if (outfield) return 'OF';
+  // Catchers and DH-only players belong with the remaining position players.
+  return 'IF';
+}
+
+function minorLeagueSection() {
+  const players = data.Players.filter(player => !player.On26 && !player.On40 &&
+    !inactive(player) && positionsFor(player).length).sort(alphabetical);
+  const groups = [['P', 'Pitcher'], ['IF', 'Infielder'], ['OF', 'Outfielder'], ['UTIL', 'Utility Player']];
+  const rows = groups.map(([code, fallback]) => {
+    const members = players.filter(player => minorLeagueGroup(player) === code);
+    if (!members.length) return '';
+    const title = data.Positions.find(position => position.PositionCode === code)?.PositionName || fallback;
+    return `<h3 class="summary-subhead">${esc(title)}</h3>${members.map(summaryRow).join('')}`;
+  }).join('');
+  return summarySection('MiLB', players, rows);
 }
 
 function pitcherSection(players) {
@@ -141,6 +166,7 @@ function renderSummary() {
     }
     const keys = chartView === 'forty' ? ['IL60', 'Restricted'] : inactiveOrder;
     html += summarySection('Inactive', exemptions, inactiveGroups(exemptions, keys));
+    if (chartView === 'forty') html += minorLeagueSection();
   }
   $('#board').innerHTML = html;
 }

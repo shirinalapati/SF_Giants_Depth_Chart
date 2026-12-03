@@ -10,7 +10,7 @@ function openPicker(code) {
   addCode = code;
   addScope = 'roster';
   $('#player-query').value = '';
-  $('#add-title').textContent = `Add player · ${code}`;
+  $('#add-title').textContent = `Add Player · ${code}`;
   document.querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('selected', b.dataset
     .scope === addScope));
   $('#picker-help').textContent = 'Choose a roster player to assign another position.';
@@ -60,7 +60,7 @@ async function loadCandidates() {
       `${results.length} results${results.length===50?' · Refine your search for more specific results':''}` :
       'No matching players.';
     $('#picker-results').innerHTML = results.map(p =>
-      `<div class="picker-row"><div><b>${esc(p.FirstName)} ${esc(p.LastName)}</b><div class="meta">${esc(p.Position||'—')} · Bats ${esc(p.Bat)} / Throws ${esc(p.Throw)}</div>${pickerBadge(p)}</div><button data-assigned="${p.Assigned}" data-pick="${p.PlayerID}" ${p.Assigned?'disabled':''}>${p.Assigned?'Already assigned':'+ Add'}</button></div>`
+      `<div class="picker-row"><div><b>${esc(p.FirstName)} ${esc(p.LastName)}</b><div class="meta">${esc(p.Position||'—')} · Bats ${esc(p.Bat)} / Throws ${esc(p.Throw)}</div>${pickerBadge(p)}</div><button data-assigned="${p.Assigned}" data-pick="${p.PlayerID}" ${p.Assigned?'disabled':''}>${p.Assigned?'Already Assigned':'+ Add'}</button></div>`
       ).join('');
   } catch (e) {
     if (version === pickerVersion) $('#picker-status').textContent = e.message;

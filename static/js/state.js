@@ -23,6 +23,8 @@ const depths = code => data.Depth.filter(x => x.PositionCode === code).sort((a, 
 const ids = code => depths(code).map(x => x.PlayerID);
 const inactive = p => !!(p.Paternity || p.Restricted || injured(p));
 const exempt40 = p => !!(p.IL60 || p.Restricted);
+const leagueStart = '2027-03-25';
+const countsToward40 = p => !!((p.On40 && !exempt40(p)) || (p.IL60 && data.Today < leagueStart));
 const injured = p => !!(p.IL7 || p.IL10 || p.IL15 || p.IL60);
 const canReorder = code => !busy && chartView === 'full';
 
@@ -45,5 +47,9 @@ function disableMoveForm(disabled) {
   });
 }
 
-// Match the server's local date; the end date is exclusive.
-const placementIsCurrent = row => (row.StartDate <= data.Today || row.Type === 'IL60') && row.EndDate > data.Today;
+// Planned 60-day placements count immediately; all end dates are exclusive.
+const placementIsCurrent = row => {
+  const projected = ['IL60', 'Restricted'].includes(row.Type || row.InactiveType);
+  const closed = projected && /^(Reinstated to |Transferred to |DFA \/ Trade$)/.test(row.EndEvent || '');
+  return !closed && row.EndDate > row.StartDate && (row.StartDate <= data.Today || projected) && row.EndDate > data.Today;
+};

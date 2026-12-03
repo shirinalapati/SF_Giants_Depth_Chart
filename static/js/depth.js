@@ -2,11 +2,11 @@
 
 function render() {
   const activeCount = data.Players.filter(player => player.On26).length;
-  const fortyCount = data.Players.filter(player => player.On40 && !exempt40(player)).length;
+  const fortyCount = data.Players.filter(countsToward40).length;
   const statistics = [
     [`${activeCount}/26`, 'Active roster'],
     [`${fortyCount}/40`, '40-man roster'],
-    [data.Positions.length, 'Positions'],
+    [data.Positions.filter(position => order.includes(position.PositionCode)).length, 'Positions'],
   ];
   $('#stats').innerHTML = statistics.map(([value, label]) =>
     `<div class="stat"><b>${value}</b><span>${label}</span></div>`
@@ -14,9 +14,10 @@ function render() {
 
   const isSummary = chartView !== 'full';
   $('#board').classList.toggle('forty-board', isSummary);
+  $('#board').classList.toggle('forty-roster-board', chartView === 'forty');
   $('#guide').textContent = isSummary
-    ? 'Each player appears once. Make roster, injury, and position changes in the Depth chart tab.'
-    : 'Orange rows are active players. Injured players retain their saved ranks. Use ⋯ for player actions.';
+    ? 'Each player appears once. Make roster, injury, and position changes in the (Depth Chart) tab.'
+    : 'Orange rows are active players. Injured players retain their saved ranks. Drag players or use (↑ / ↓) to change ranks. Use (⋯) for player actions and (+ Add) to assign a player.';
 
   if (isSummary) {
     renderSummary();
