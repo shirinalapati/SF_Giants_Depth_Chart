@@ -15,7 +15,8 @@ import java.util.concurrent.*;
 final class WebServer implements AutoCloseable {
     private static final Gson JSON = new Gson();
     private static final Set<String> STATIC_FILES = Set.of("index.html", "style.css", "js/state.js", "js/depth.js",
-        "js/picker.js", "js/moves.js", "js/summaries.js", "js/player-menu.js", "js/events.js");
+        "js/picker.js", "js/moves.js", "js/summaries.js", "js/player-menu.js", "js/events.js",
+        "present.html", "presentation.css", "js/slides.js", "js/presentation.js");
     private final Database database;
     private final Path staticDirectory;
     private final Clock clock;
@@ -46,6 +47,8 @@ final class WebServer implements AutoCloseable {
             if (exchange.getRequestMethod().equals("GET")) {
                 if (path.equals("/api/data")) {
                     send(exchange, 200, database.read(db -> ChartRepository.snapshot(db, today)));
+                } else if (path.equals("/api/stats")) {
+                    send(exchange, 200, database.read(ChartRepository::tables));
                 } else if (path.equals("/api/candidates")) {
                     Map<String, String> query = query(exchange.getRequestURI().getRawQuery());
                     send(exchange, 200, database.read(db -> ChartRepository.candidates(db, query.getOrDefault("scope", "roster"),

@@ -281,9 +281,21 @@ public final class ProjectTests {
             server.start();
             String base="http://127.0.0.1:"+server.port();
             HttpClient client=HttpClient.newHttpClient();
-            for (String path:List.of("/","/style.css","/js/events.js","/api/data")) {
+            for (String path:List.of("/","/style.css","/js/events.js","/api/data","/present.html","/presentation.css","/js/slides.js","/js/presentation.js")) {
                 check(client.send(HttpRequest.newBuilder(URI.create(base+path)).GET().build(),HttpResponse.BodyHandlers.ofString()).statusCode()==200,"GET "+path);
             }
+            // The presentation's live table summary: five tables, 15+ rows each, every column NOT NULL, no NULLs stored.
+            HttpResponse<String> stats=client.send(HttpRequest.newBuilder(URI.create(base+"/api/stats")).GET().build(),HttpResponse.BodyHandlers.ofString());
+            check(stats.statusCode()==200,"GET /api/stats");
+            JsonArray tables=JsonParser.parseString(stats.body()).getAsJsonArray();
+            check(tables.size()==5,"Stats table count");
+            for (JsonElement table:tables) {
+                JsonObject t=table.getAsJsonObject();
+                check(t.get("Rows").getAsInt()>=15,t.get("Table").getAsString()+" rows");
+                check(t.get("NotNullColumns").getAsInt()==t.get("Columns").getAsInt(),t.get("Table").getAsString()+" nullable column");
+                check(t.get("NullValues").getAsInt()==0,t.get("Table").getAsString()+" NULL values");
+            }
+            check(stats.body().contains("PositionCode → Positions.PositionCode"),"Stats foreign keys");
             check(post(client,base,"/api/number","{\"playerId\":642715,\"number\":-1}")==200,"HTTP update");
             check(post(client,base,"/api/roster","{\"playerId\":699060,\"target\":\"depth\",\"position\":\"RP\"}")==200,"HTTP add");
             check(post(client,base,"/api/remove","{\"playerId\":699060,\"position\":\"RP\"}")==200,"HTTP delete");

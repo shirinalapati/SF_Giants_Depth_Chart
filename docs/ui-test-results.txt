@@ -9,3 +9,10 @@ Clean player display and optional external-player corresponding moves passed.
 Inactive grouping, counts, ordering, empty sections, catcher/DH separation and destination order passed.
 Inactive date labels and concussion description reset passed.
 Java migration UI checks passed: clean headings, date boundaries, and no-number sentinel.
+Slide metadata and speaker notes passed.
+Live numbers, roster figure and requirement checks passed.
+Team line and escaping passed.
+Routes passed.
+Keyboard shortcuts passed.
+Clock, pace, timer and notes passed.
+Page wiring and PDF page setup passed.

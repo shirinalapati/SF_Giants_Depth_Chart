@@ -48,6 +48,34 @@ final class ChartRepository {
         return result;
     }
 
+    /**
+     * Read-only table summary for the presentation: row count, declared NOT NULL
+     * columns, stored NULL values and foreign keys for each of the five tables.
+     * Table names come from the fixed CsvData list and column names from SQLite's
+     * own catalog; nothing from the request is placed in this SQL.
+     */
+    static List<Map<String, Object>> tables(Connection db) throws SQLException {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (String table : CsvData.COLUMNS.keySet()) {
+            List<Map<String, Object>> columns = Sql.rows(db, "SELECT name, \"notnull\" AS required FROM pragma_table_info(?)", table);
+            StringJoiner nulls = new StringJoiner(" + ");
+            for (Map<String, Object> column : columns) nulls.add("(\"" + column.get("name") + "\" IS NULL)");
+            List<String> keys = new ArrayList<>();
+            for (Map<String, Object> key : Sql.rows(db, "SELECT \"from\" AS source, \"table\" AS target, \"to\" AS field FROM pragma_foreign_key_list(?) ORDER BY id, seq", table)) {
+                keys.add(key.get("source") + " → " + key.get("target") + "." + key.get("field"));
+            }
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("Table", table);
+            row.put("Rows", Sql.number(db, "SELECT count(*) FROM " + table));
+            row.put("Columns", columns.size());
+            row.put("NotNullColumns", columns.stream().filter(column -> Sql.flag(column, "required")).count());
+            row.put("NullValues", Sql.number(db, "SELECT COALESCE(SUM(" + nulls + "), 0) FROM " + table));
+            row.put("ForeignKeys", keys);
+            result.add(row);
+        }
+        return result;
+    }
+
     static List<Map<String, Object>> candidates(Connection db, String scope, String query, String position,
                                                  LocalDate today) throws SQLException {
         if (!Set.of("roster", "all").contains(scope)) throw new IllegalArgumentException("Invalid search scope");
