@@ -19,6 +19,9 @@
   })[c]);
   const fmt = value => typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString('en-US') : '—';
   const share = (part, whole) => whole ? Math.round(part / whole * 100) : 0;
+  // Opening Day 2027. Until then the app still counts 60-day IL players toward the
+  // 40-man limit (RosterService.countsToward40); from then on they free the spot.
+  const LEAGUE_START = '2027-03-25';
 
   // Turn the two API responses into the numbers the slides use. Either may be
   // null (app not running); the slides then show a dash instead of a number.
@@ -27,6 +30,8 @@
     const players = chart && Array.isArray(chart.Players) ? chart.Players : null;
     const has = (p, key) => Number(p[key]) === 1 || p[key] === true;
     const exempt = p => has(p, 'IL60') || has(p, 'Restricted');
+    const today = chart && typeof chart.Today === 'string' ? chart.Today : null;
+    const offseason = today ? today < LEAGUE_START : true;
     const roster = players && {
       organization: players.length,
       active: players.filter(p => has(p, 'On26')).length,
@@ -34,6 +39,9 @@
       restOfForty: players.filter(p => has(p, 'On40') && !has(p, 'On26')).length,
       exempt: players.filter(exempt).length,
       restricted: players.filter(p => has(p, 'Restricted')).length,
+      il60: players.filter(p => has(p, 'IL60')).length,
+      counted40: players.filter(p => has(p, 'On40') || (offseason && has(p, 'IL60'))).length,
+      offseason,
       inactive: players.filter(p => INACTIVE.some(type => has(p, type))).length
     };
     const sum = key => tables.reduce((total, t) => total + (Number(t[key]) || 0), 0);
@@ -48,7 +56,7 @@
       allNotNull: tables.length ? tables.every(t => Number(t.NotNullColumns) === Number(t.Columns)) : null,
       foreignKeys: tables.flatMap(t => (Array.isArray(t.ForeignKeys) ? t.ForeignKeys : []).map(k => t.Table + '.' + k)),
       roster,
-      today: chart && typeof chart.Today === 'string' ? chart.Today : null
+      today
     };
   }
 
@@ -124,7 +132,7 @@
           <div class="col panel">
             <h3>What the app does</h3>
             <ul class="ticks">
-              <li>Ranks depth at 15 position and role codes</li>
+              <li>Ranks depth at 11 positions, starting pitcher through designated hitter</li>
               <li>Manages the 26-man and 40-man rosters with capacity checks</li>
               <li>Records dated inactive placements and keeps their history</li>
               <li>Searches a catalog of ${rows(ctx, 'AllPlayers') === null ? '' : fmt(rows(ctx, 'AllPlayers')) + ' '}MLB and MiLB players by name</li>
@@ -185,11 +193,11 @@
           <div class="card"><span class="tag">1</span><h3>Depth chart</h3>
             <p>Drag a row or use the arrows to reorder a position. Rank 1 starts.</p></div>
           <div class="card"><span class="tag">2</span><h3>Add a player</h3>
-            <p>Give a roster player another position, or search the full catalog by name.</p></div>
+            <p>Give a roster player another position, or search the full catalog by name, then pick the rank.</p></div>
           <div class="card"><span class="tag">3</span><h3>Roster moves</h3>
             <p>26-man, option to the 40-man, DFA / trade, and six inactive lists with dates.</p></div>
           <div class="card"><span class="tag">4</span><h3>Corresponding moves</h3>
-            <p>Pair an addition with a move that frees space. Both save, or neither does.</p></div>
+            <p>Pair an addition with up to two moves that free space. All save, or none do.</p></div>
           <div class="card"><span class="tag">5</span><h3>Jersey numbers</h3>
             <p>Edit or clear a number. A blank is stored as −1, never as NULL.</p></div>
           <div class="card"><span class="tag">6</span><h3>Roster pages</h3>
@@ -215,12 +223,12 @@
             <tr><td><b>Reorder a position</b></td><td>Drag a row, or click ↑ / ↓</td>
               <td><code>POST /api/reorder</code> with the new and the expected order; 409 if another window
                 changed it; <code>UPDATE SFDepth</code> ranks in one transaction</td><td>Saved order, ranks 1…n</td></tr>
-            <tr><td><b>Add a player</b></td><td>Name search, position, and position only / 26-man / 40-man</td>
+            <tr><td><b>Add a player</b></td><td>Name search, position, depth rank, and position only / 26-man / 40-man</td>
               <td><code>GET /api/candidates</code> runs <code>SELECT … LIKE ?</code>; <code>POST /api/roster</code>
-                inserts into <code>SFGiants</code> (if new) and <code>SFDepth</code>, then checks capacity</td>
-              <td>Player added at the end of the position</td></tr>
-            <tr><td><b>Roster move</b></td><td>Player, destination, dates and injury for inactive lists, optional corresponding move</td>
-              <td>Checks IL type, dates, overlaps and the 26 / 40 limits; <code>UPDATE SFGiants</code>;
+                inserts into <code>SFGiants</code> (if new) and <code>SFDepth</code>, shifts the ranks below, then checks capacity</td>
+              <td>Player added at the chosen rank (last by default)</td></tr>
+            <tr><td><b>Roster move</b></td><td>Player and destination; start date and description for inactive lists; return date when reinstating; up to two corresponding moves</td>
+              <td>Checks allowed destinations, IL type, dates, overlaps and the 26 / 40 limits; <code>UPDATE SFGiants</code>;
                 inserts or closes <code>Inactive</code> rows</td><td>Updated 26-man, 40-man and Inactive pages</td></tr>
             <tr><td><b>DFA / trade</b></td><td>Player</td>
               <td>Closes the current stint, cancels planned ones, <code>DELETE FROM SFGiants</code>;
@@ -442,7 +450,7 @@
               </tbody>
             </table>
             <p class="note">Every row comes from the supplied CSV files. A blank jersey is stored as −1, and every
-              inactive stint carries an expected end date, so nothing needs NULL.</p>
+              inactive stint has an end date (the next November 2 until a return date is entered), so nothing needs NULL.</p>
           </div>
           <div class="col">${rosterFigure(ctx)}</div>
         </div>
@@ -451,8 +459,8 @@
       notes: {
         points: [
           'All rows come from the supplied CSVs; nothing was invented to reach 15.',
-          'No NULLs anywhere: blank jersey numbers are stored as −1, and every inactive stint needs an expected end date.',
-          'The roster picture: the active roster is full, and the 60-day IL pitchers do not take 40-man spots.'
+          'No NULLs anywhere: blank jersey numbers are stored as −1, and an inactive stint ends on the next November 2 until the real return date is entered.',
+          'The roster picture: both rosters are full. The four 60-day IL pitchers still use 40-man spots until Opening Day, March 25, 2027.'
         ],
         transition: 'How the app reads and writes these rows.'
       }
@@ -511,7 +519,7 @@
           <div class="col">
             <ul class="bullets compact">
               <li><b>BEGIN IMMEDIATE</b> takes the write lock before counts and ranks are read.</li>
-              <li><b>Paired moves</b>: an addition and its corresponding move commit together, or neither does.</li>
+              <li><b>Paired moves</b>: an addition and its corresponding moves (up to two) commit together, or none do.</li>
               <li><b>Capacity</b> is checked after the change: at most 26 active and 40 on the 40-man.</li>
               <li><b>Stale edits</b>: the page sends the order it saw; if that changed, the server answers 409.</li>
               <li><b>Rank swaps</b> move rows above the current range first, so UNIQUE never collides mid-update.</li>
@@ -536,12 +544,12 @@
           ].map(line => java(line, true)))}</div>
         </div>
         <p class="rules-strip"><b>Roster rules:</b> pitchers use the 15-day IL and position players the 10-day IL ·
-          overlapping stints are refused · the 60-day IL and Restricted list free a 40-man spot ·
+          overlapping stints are refused · Restricted frees a 40-man spot, the 60-day IL only from March 25, 2027 ·
           an expired stint never puts a player back on the 26-man by itself</p>`,
       notes: {
         points: [
           'BEGIN IMMEDIATE takes the write lock first, so no other request can change counts between our check and our write.',
-          'A paired move, an addition plus its corresponding move, commits together or not at all.',
+          'A paired move, an addition plus up to two corresponding moves, commits together or not at all.',
           'Stale edits from another window get HTTP 409 instead of silently overwriting.'
         ],
         transition: 'How we know it works.'
@@ -553,21 +561,21 @@
         <p class="kicker">Testing</p>
         <h2>Tested against real databases and a real server</h2>
         <div class="stats">
-          ${stat('25', 'Java integration tests, all passing')}
+          ${stat('26', 'Java integration tests, all passing')}
           ${stat('3', 'automated suites: Java, browser views, presentation')}
           ${stat('0', 'tests that touch the working database')}
         </div>
         <ul class="bullets compact spaced">
           <li>Each Java test runs on a fresh copy of the imported database, so <code>db/giants.db</code> is never touched.</li>
-          <li>Covered: import counts and NULLs, all four CRUD operations, rank swaps, 26 / 40 overflow and rollback,
-            inactive date rules, injection-style search text, constraint errors, and every HTTP endpoint.</li>
+          <li>Covered: import counts and NULLs, all four CRUD operations, rank insertion and swaps, 26 / 40 overflow,
+            paired moves and rollback, inactive dates and transitions, injection-style search text, constraint errors, and every HTTP endpoint.</li>
           <li>Last full run: December 2, 2026, macOS, JDK 22.</li>
         </ul>
         <p class="api-strip"><b>Run</b> <code>sh test.sh</code> · <code>node tests/test_views.js</code> ·
           <code>node tests/test_presentation.js</code></p>`,
       notes: {
         points: [
-          '25 Java tests run against fresh copies of the imported database and a real HTTP server.',
+          '26 Java tests run against fresh copies of the imported database and a real HTTP server.',
           'They cover import counts, CRUD, rollback, date rules, injection-style input and constraint errors.',
           'Browser and presentation logic have their own Node tests.'
         ],
@@ -578,14 +586,15 @@
       id: 'demo', section: 'Demo', title: 'Live demo', minutes: 2,
       render: ctx => {
         const full = ctx.roster && ctx.roster.active >= 26;
+        const fullForty = ctx.roster && ctx.roster.counted40 >= 40;
         return `
         <p class="kicker">Live demo</p>
         <h2>Five steps in the running app</h2>
         <ol class="steps">
           <li><b>Reorder</b> the left fielders by dragging, then refresh: the order stays.</li>
-          <li><b>Add</b> a catalog player to the 26-man roster: ${full ? 'the roster is full (26 / 26), so'
-            : 'when the roster is full,'} the app asks for a corresponding move.</li>
-          <li><b>Injure</b> a position player: 10-day IL with an expected return date. The 26-man count
+          <li><b>Add</b> a catalog player to the 26-man roster: ${full ? `the roster is full (26 / 26${fullForty ? ', 40 / 40' : ''}), so`
+            : 'when the roster is full,'} the app asks for a corresponding move, and a second one if the first frees only one spot.</li>
+          <li><b>Injure</b> a position player: 10-day IL with a start date and a description. The 26-man count
             drops and the Inactive page lists the stint.</li>
           <li><b>Edit</b> a jersey number, then clear it: a blank is saved as −1.</li>
           <li><b>Conflict</b>: reorder one position in two tabs. The second save is refused with a message
@@ -686,8 +695,9 @@
         <thead><tr><th>Roster</th><th class="num">Players</th><th class="num">Limit</th></tr></thead>
         <tbody>
           <tr><td>Active (26-man)</td><td class="num">${r.active}</td><td class="num">26</td></tr>
-          <tr><td>40-man</td><td class="num">${r.forty}</td><td class="num">40</td></tr>
-          <tr><td>${r.restricted ? '60-day IL / Restricted' : '60-day IL'}</td><td class="num">${r.exempt}</td><td class="num">not counted</td></tr>
+          <tr><td>40-man (as counted)</td><td class="num">${r.counted40}</td><td class="num">40</td></tr>
+          <tr><td>60-day IL</td><td class="num">${r.il60}</td><td class="num">${r.offseason ? 'counted until Mar 25' : 'not counted'}</td></tr>
+          ${r.restricted ? `<tr><td>Restricted</td><td class="num">${r.restricted}</td><td class="num">not counted</td></tr>` : ''}
         </tbody>
       </table>
     </div>`;

@@ -56,7 +56,8 @@ for (let i = 0; i < 10; i++) players.push({ PlayerID: 100 + i, On26: 0, On40: 1 
 for (let i = 0; i < 4; i++) players.push({ PlayerID: 200 + i, On26: 0, On40: 0, IL60: 1 });
 const live = S.summarize(stats, { Today: '2026-12-02', Players: players });
 assert.deepStrictEqual(plain([live.tableCount, live.totalRows, live.minRows, live.nullValues, live.allNotNull]), [5, 8041, 15, 0, true]);
-assert.deepStrictEqual(plain(live.roster), { organization: 40, active: 26, forty: 36, restOfForty: 10, exempt: 4, restricted: 0, inactive: 4 });
+assert.deepStrictEqual(plain(live.roster), { organization: 40, active: 26, forty: 36, restOfForty: 10, exempt: 4, restricted: 0,
+  il60: 4, counted40: 40, offseason: true, inactive: 4 });
 const deck = S.printHtml(live);
 assert.strictEqual((deck.match(/<section class="slide /g) || []).length, S.SLIDES.length, 'One section per slide');
 const slide = id => S.slideHtml(S.SLIDES.findIndex(s => s.id === id), live);
@@ -65,7 +66,12 @@ assert(slide('data').includes('40-man picture on 2026-12-02'), 'Roster figure ti
 assert(slide('data').includes('aria-label="40-man picture: 26 Active 26-man, 10 Rest of the 40-man, 4 60-day IL"'), 'Roster figure name');
 assert(slide('data').includes('Active 26-man: 26 of 40 (65%)'), 'Segment tooltip');
 assert(slide('schema').includes('SFDepth.PositionCode → Positions.PositionCode'), 'Live foreign keys');
-assert(slide('demo').includes('the roster is full (26 / 26)'), 'Demo uses the live roster');
+assert(slide('demo').includes('the roster is full (26 / 26, 40 / 40)'), 'Demo uses the live roster');
+assert(slide('data').includes('counted until Mar 25'), 'Offseason 60-day IL still uses 40-man spots');
+// From Opening Day 2027 the 60-day IL no longer counts toward the 40-man.
+const opening = S.summarize(stats, { Today: '2027-03-25', Players: players });
+assert.deepStrictEqual(plain([opening.roster.counted40, opening.roster.offseason]), [36, false], 'In-season 40-man count');
+assert(S.slideHtml(S.SLIDES.findIndex(s => s.id === 'data'), opening).includes('not counted'), 'In-season 60-day IL label');
 assert.strictEqual((slide('wrap').match(/req-ok/g) || []).length, 9, 'All requirements met');
 assert(!slide('wrap').includes('req-bad'), 'No failed requirement');
 const failing = S.summarize(stats.map(t => t.Table === 'Positions' ? { ...t, Rows: 3, NullValues: 2 } : t), null);
