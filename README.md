@@ -100,6 +100,10 @@ for this Java version to preserve the old file and its edits.
 
 ## Data mapping and design
 
+The written project report is [docs/report.pdf](docs/report.pdf): users and access,
+features with their inputs, process and outputs, architecture, ER diagram, schema,
+BCNF, implementation, SQL operations, testing and project history.
+
 See [docs/database.md](docs/database.md) for the ER diagram ([SVG](docs/er-diagram.svg),
 [PNG](docs/er-diagram.png)), keys, relations and the BCNF check.
 The filenames determine the table names; redundant spreadsheet columns are
@@ -227,7 +231,8 @@ giants-depth-chart/
   db/                      schema, generated initialization SQL, sample queries
   lib/                     bundled dependency JARs and notices
   docs/                    schema, ER diagram, BCNF check, test results,
-                           progress checkpoints and presentation.pdf
+                           progress checkpoints, presentation.pdf and
+                           report.pdf (the written project report)
   run.sh / run.bat         compile and run
   test.sh / test.bat       compile and test with temporary databases
 ```
