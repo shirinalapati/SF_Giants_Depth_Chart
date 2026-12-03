@@ -176,8 +176,9 @@ assumption, not medical clearance or an official MLB transaction.
 
 The application is a classroom roster planner. It does not implement contractual
 options, waiver periods, official eligibility enforcement, pitcher limits, or
-season-specific roster expansion. It is bound to localhost and has no login system.
-Do not expose it as a public multiuser server.
+season-specific roster expansion. It has no login system. Run locally, it is bound to
+localhost. The hosted copy below is a public demo: anyone with the link can edit it,
+so never put real data in it.
 
 ## Presentation mode and PDF export
 
@@ -208,6 +209,28 @@ path to Chrome shown):
   "http://127.0.0.1:8000/present.html#print&noprint"
 ```
 
+## Hosted copy (Railway)
+
+A public demo copy runs at **https://sf-giants-depth-chart-production.up.railway.app**
+(slides: `https://sf-giants-depth-chart-production.up.railway.app/present.html`).
+
+- **Open to anyone.** There is no login, so anyone with the link can view and edit
+  the roster. Treat it as a scratch copy.
+- **Resets on every deploy.** Each deploy starts a fresh container with no database,
+  so the app loads the demo CSVs again and earlier edits there are gone.
+- **Pacific time.** "Today" for roster dates follows `America/Los_Angeles`, as set in
+  the `Dockerfile`, so the hosted copy shows the same counts as a local run.
+
+The `Dockerfile` compiles the Java code and starts `giants.App --public`. In that
+mode the server listens on every network interface at the platform's `$PORT` and
+accepts its public address. A browser change must still come from a page served at
+that same address. To deploy again from this folder with the Railway CLI (already
+linked to the `sf-giants-depth-chart` project):
+
+```sh
+railway up --service sf-giants-depth-chart
+```
+
 ## Code organization
 
 ```text
@@ -234,6 +257,7 @@ giants-depth-chart/
                            progress checkpoints, presentation.pdf and
                            report.pdf (the written project report)
   run.sh / run.bat         compile and run
+  Dockerfile               hosted copy on Railway (not needed to run locally)
   test.sh / test.bat       compile and test with temporary databases
 ```
 

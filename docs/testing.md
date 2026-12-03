@@ -27,7 +27,7 @@ use a fixed date of December 1, 2026; boundary tests explicitly use 2027 dates.
 | SQL initialization | Generated SQL rebuild matches CSV import for every table | Pass |
 | CSV parser | BOM, CRLF, quoted commas, doubled quotes, multiline fields | Pass |
 | Startup failures | Partial import removed, retry succeeds; existing invalid DB untouched | Pass |
-| HTTP | Real local server, static assets and presentation files, GET data, `/api/stats` (5 tables, 15+ rows each, every column NOT NULL, no NULLs, foreign keys), INSERT/UPDATE/DELETE endpoints, 400/409 responses, DB download blocked | Pass |
+| HTTP | Real local server, static assets and presentation files, GET data, `/api/stats` (5 tables, 15+ rows each, every column NOT NULL, no NULLs, foreign keys), INSERT/UPDATE/DELETE endpoints, 400/409 responses, DB download blocked, cross-site changes refused locally and in the hosted (`--public`) mode | Pass |
 
 Execution environments:
 
@@ -94,6 +94,22 @@ notes, and moves the deck; the app header links to the presentation.
 `docs/presentation.pdf` was printed from `#print&noprint` with headless Chrome:
 15 pages, each 960 x 540 pt (13.33 x 7.5 in, 16:9). Pages were rendered to images
 and checked for clipped text.
+
+## Hosted copy on Railway — passed (December 2, 2026)
+
+Deployed from this folder with `railway up` (Dockerfile build, Java 17), then checked
+at https://sf-giants-depth-chart-production.up.railway.app:
+
+- `/`, `/present.html` and `/js/slides.js` return 200; `/db/giants.db` returns 404.
+- `/api/stats`: five tables with 15, 7,869, 40, 56 and 61 rows, no NULL values.
+- `/api/data`: today is 2026-12-02 (Pacific, while UTC was already December 3);
+  26 active, 36 on the 40-man roster, 4 inactive, the same as a local run.
+- A same-origin save (`POST /api/number`, unchanged jersey number) returns 200; the
+  same request with `Origin: https://evil.example` returns 400.
+- Headless Chrome screenshots of the depth chart and slide 10 rendered correctly.
+
+The hosted mode was also run locally first (`--public` on port 8091 with a public
+`Host` header): page 200, same-origin save 200, cross-site save 400.
 
 ## Manual checks before submission
 

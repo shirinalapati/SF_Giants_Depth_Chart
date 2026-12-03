@@ -12,7 +12,7 @@ local (Pacific). Each team member should add which parts they did before submitt
 | Dec 1, 2026, 02:44 | Demo data: `SFGiants.csv` edited | entry time of `data/SFGiants.csv` |
 | Dec 1, 2026, 02:54–02:58 | Planned 60-day IL stints count immediately | `ChartRepository.java`, `state.js`, `summaries.js` |
 | Dec 1, 2026, 18:31 | Demo data: `SFDepth.csv` reordered | entry time of `data/SFDepth.csv` |
-| Dec 2, 2026 | Test fixes, presentation mode, PDF export, ER diagram image, BCNF check, report | Git commits from `c402d95` on |
+| Dec 2, 2026 | Test fixes, presentation mode, PDF export, ER diagram image, BCNF check, report, hosted copy | Git commits from `dd0d83c` on |
 
 ## November 26, 2026 — Python/SQLite version
 
@@ -63,4 +63,7 @@ Done with the help of Claude Code, an AI coding assistant; see `git log` for eac
   overview) and PDF export (`docs/presentation.pdf`).
 - Added the ER diagram image (`docs/er-diagram.svg`, `.png`) and a written BCNF
   check in `docs/database.md`.
-- Wrote the project report: users, access, features, process, inputs and outputs.
+- Wrote the project report: users, access, features, process, inputs and outputs
+  (`docs/report.pdf`).
+- Deployed a public demo copy to Railway (https://sf-giants-depth-chart-production.up.railway.app), using a `Dockerfile`
+  and a `--public` server mode.
