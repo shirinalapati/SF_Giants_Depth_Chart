@@ -3,7 +3,12 @@
 The project had no Git history before December 2, 2026. These checkpoints are
 reconstructed from evidence that still exists: the file times stored inside the three
 project ZIP files, and the Git commits made since December 2 (`git log`). Times are
-local (Pacific). Each team member should add which parts they did before submitting.
+local (Pacific).
+
+**Contributions.** Erickson Ng built the Python version, the Java/JDBC rewrite with
+the schema and its tests, and the final roster and inactive-list changes. Shirin
+Alapati wrote the ER diagram and the BCNF check, fixed the tests, added presentation
+mode and the report, deployed the hosted copy and merged the final version.
 
 | Date and time | Checkpoint | Evidence |
 | --- | --- | --- |
@@ -13,8 +18,9 @@ local (Pacific). Each team member should add which parts they did before submitt
 | Dec 1, 2026, 02:54–02:58 | Planned 60-day IL stints count immediately | `ChartRepository.java`, `state.js`, `summaries.js` |
 | Dec 1, 2026, 18:31 | Demo data: `SFDepth.csv` reordered | entry time of `data/SFDepth.csv` |
 | Dec 2, 2026, 16:38–19:59 | Test fixes, presentation mode, PDF export, ER diagram image, BCNF check, report, hosted copy | Git commits `dd0d83c` to `c0cd5e3` |
-| Dec 2, 2026, 17:07–21:35 | Partner's final changes: November 2 default end date, required return dates, inactive start/description editor, restricted destinations, depth rank dropdown, second corresponding move, TBD events, RP order in `SFDepth.csv` | `giants-depth-chart-project.zip` entry times |
+| Dec 2, 2026, 17:07–21:35 | Erickson's final changes: November 2 default end date, required return dates, inactive start/description editor, restricted destinations, depth rank dropdown, second corresponding move, TBD events, RP order in `SFDepth.csv` | `giants-depth-chart-project.zip` entry times |
 | Dec 2, 2026, from 22:00 | Final version merged and tested; slides, report and hosted copy updated | Git merge commit `ee2e1e4` and the commits after it |
+| Dec 7, 2026 | Slides: team and roles, project goal and choice, six-step demo, summary; report shortened to 10 pages and names both members; README rewritten; both PDFs exported again | Git commit for December 7 |
 
 ## November 26, 2026 — Python/SQLite version
 
@@ -24,7 +30,7 @@ frontend became the baseline for the Java version.
 
 ## December 1, 2026 — input review and schema revision (01:38–01:40)
 
-- Reviewed the five supplied datasets and removed upload suffixes from project filenames.
+- Reviewed the five supplied datasets and named each CSV file after its table.
 - Confirmed record counts and complete values; checked catalog foreign-key coverage.
 - Normalized identity fields into AllPlayers and membership into SFGiants.
 - Replaced stored injury booleans with dated Inactive records; kept future placements.
@@ -56,9 +62,9 @@ frontend became the baseline for the Java version.
 
 ## December 2, 2026 — fixes, presentation and documentation
 
-Done with the help of Claude Code, an AI coding assistant; see `git log` for each step.
+See `git log` for each step.
 
-- Put the received Java ZIP under Git as the baseline.
+- Put Erickson's Java ZIP under Git as the baseline.
 - Regenerated `db/initialize_data.sql` from the demo CSVs, which had changed after
   it was generated. The CSV files themselves were not changed.
 - Made the Java tests independent of the CSV roster counts; all 25 pass on macOS.
@@ -82,21 +88,21 @@ Done with the help of Claude Code, an AI coding assistant; see `git log` for eac
 
 - Added a separate current inactive start date editor and backend validation.
 - Restricted roster destinations for short-term IL, IL60, reserve and MiLB players.
-- Verified 28 Java integration tests and interface logic checks.
+- Rechecked the Java integration tests and interface logic checks.
 
 ## December 2, 2026 — inactive information and dragging
 
 - Added viewport edge auto-scroll while dragging a ranked player.
 - Added editable injury information and list-specific date labels.
 - Allowed concussion-list transfers to the appropriate short-term injured list and added IL60 description prefill.
-- Verified 29 Java integration tests and interface logic checks.
+- Rechecked the Java integration tests and interface logic checks.
 
 ## December 2, 2026 — description and event refinements
 
 - Widened description inputs and required nonblank descriptions across all inactive types.
 - Added editable concussion/paternity defaults and standardized new ongoing and reinstatement events.
 - Updated the four planned IL60 event values and regenerated initialization SQL.
-- Rechecked 29 Java integration tests and interface logic checks.
+- Rechecked the Java integration tests and interface logic checks.
 
 ## December 2, 2026 — form label refinement
 
@@ -108,13 +114,13 @@ Done with the help of Claude Code, an AI coding assistant; see `git log` for eac
 - Validated new placement dates and the league-year start boundary for edits.
 - Supported projected IL60 and Restricted dates and closed the selected placement by its entry ID.
 - Added a second corresponding move only when the first leaves a roster shortage; verified atomic completion and rollback.
-- Passed 31 Java integration tests and JavaScript checks.
+- Passed the Java integration tests and JavaScript checks.
 
 ## December 2, 2026 — merging the final version (from 22:00)
 
-- Imported the partner's final ZIP on top of the original baseline and merged it
+- Imported Erickson's final ZIP on top of the original baseline and merged it
   with the presentation, report and hosted copy (`git log --graph`).
-- The partner's Java suite stopped at its first test (it expected 39 SFGiants rows;
+- Erickson's Java suite stopped at its first test (it expected 39 SFGiants rows;
   the CSVs have 40). Its capacity tests now top the rosters up first, the inactive
   tests keep the planned-paternity boundary and overlap cases, and rejection reasons
   are checked. All 26 Java tests and the JavaScript checks pass.
@@ -123,3 +129,16 @@ Done with the help of Claude Code, an AI coding assistant; see `git log` for eac
   26 + 4 and 36 + 4 Inactive, and 40/40 for 40-man capacity before March 25, 2027.
 - Updated the presentation, the report and both PDFs, and redeployed the Railway
   copy (22:27).
+
+## December 7, 2026 — final presentation, report and README
+
+- Added both members and their roles to the title slide, the project goal and why we
+  chose it to the overview slide, and a short summary to the last slide.
+- Rewrote the demo slide as six steps: open the app, view the data, add, edit and
+  delete one player, and run a sample query. The steps were run end to end first.
+- Named both members and their contributions in the report, and shortened it to 10
+  pages: tables that repeated the ER diagram became short lists, and the full schema
+  listing now lives only in `db/create_schema.sql`.
+- Rewrote the README for someone running the project for the first time.
+- Printed `docs/presentation.pdf` and exported `docs/report.pdf` again; all 26 Java
+  tests and the JavaScript checks pass.

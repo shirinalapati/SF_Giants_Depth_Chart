@@ -1,6 +1,6 @@
 # Testing and validation
 
-Validation date: December 2, 2026 (first run December 1, 2026).
+Validation date: December 7, 2026 (first run December 1, 2026).
 
 ## Automated Java integration tests — 26 passed
 
@@ -36,6 +36,8 @@ use a fixed date of December 1, 2026; boundary tests explicitly use 2027 dates.
 
 Execution environments:
 
+- December 7, 2026: macOS 14 (Darwin 23.1), OpenJDK 22.0.2, `sh test.sh`
+  (`javac --release 17`): all 26 pass. Both Node.js checks pass as well.
 - December 2, 2026: macOS 14 (Darwin 23.1), OpenJDK 22, using the delivered
   `sh test.sh` and `sh run.sh` scripts (`javac --release 17`). Full output:
   `docs/java-test-results.txt`.
@@ -51,8 +53,7 @@ off the 40-man), and the planned-IL60 display rule had changed. The SQL was
 regenerated from the CSVs, and the tests now derive their expectations from the
 CSVs instead of hard-coded counts.
 
-The partner's final version (received the evening of December 2) was then merged
-in. Its suite stopped at the first test, because it still expected 39 SFGiants
+Erickson's final version (the evening of December 2) was then merged in. Its suite stopped at the first test, because it still expected 39 SFGiants
 rows while the CSVs have 40. Its capacity tests now top the rosters up the same
 way, and `db/initialize_data.sql` was regenerated from the final CSVs.
 
@@ -71,11 +72,9 @@ Cosmetic details such as wording, badge colors and layout are checked manually.
 Each JavaScript file also passed `node --check`.
 
 These are **logic/rendered-markup tests**, not a visual browser session. On
-December 1 a headless Chromium download was blocked by the environment, so drag
-gestures, keyboard focus, computed CSS, and pixel-level layout were not verified in
-a browser then. On December 2 the presentation (below) was driven in headless
+December 1 no headless browser was available, so drag gestures, keyboard focus,
+computed CSS, and pixel-level layout were not verified in a browser then. On December 2 the presentation (below) was driven in headless
 Chrome; depth-chart drag gestures are still checked by hand.
-The inactive description and player metadata share a CSS rule for font size/color.
 
 ## Presentation mode — passed
 
@@ -84,12 +83,13 @@ The inactive description and player metadata share a CSS rule for font size/colo
 
 - every slide has a title, section, planned minutes and speaker notes; the deck
   covers users, features, inputs and outputs, architecture, ER diagram, schema,
-  BCNF, data, CRUD, transactions, testing, demo and the requirements check;
+  BCNF, data, CRUD, transactions, testing, demo and the requirements check, with
+  the team and roles, the project goal and choice, six demo steps and a summary;
 - every slide renders with and without the Java app (dashes instead of numbers),
   with an `n / 15` footer;
 - live numbers: totals, the smallest table, NULL count, the roster picture and
   the requirement checks, including failing data flagged instead of ticked;
-- team names and server text are HTML-escaped; an empty team line is hidden;
+- team names, roles and server text are HTML-escaped; an empty team list is hidden;
 - routes (`#s=3`, `#presenter&s=2`, `#print`, `#print&noprint`, clamped numbers),
   keyboard shortcuts, the clock, pace and the shared timer;
 - the Present button, script order, server file list, and the print page setup
@@ -103,7 +103,16 @@ notes, and moves the deck; the app header links to the presentation.
 
 `docs/presentation.pdf` was printed from `#print&noprint` with headless Chrome:
 15 pages, each 960 x 540 pt (13.33 x 7.5 in, 16:9). Pages were rendered to images
-and checked for clipped text.
+and checked for clipped text. It was printed again on December 7, 2026, from a fresh
+database built from the CSVs, after the title, overview, demo and conclusion slides
+changed; those pages were checked as images again.
+
+The six demo steps were run on December 7, 2026 against a throwaway database through
+the same endpoints the page uses: a catalog player added at catcher with Add New
+Position (no roster spot needed), jersey 77 and a one-rank move kept after a refresh,
+then DFA / Trade, which put the catcher order and the 26/26 and 40/40 counts back
+where they started. The inactive-players query in `db/sample_queries.sql` returned
+the four planned 60-day IL pitchers.
 
 ## Hosted copy on Railway — passed (December 2, 2026)
 
@@ -126,9 +135,11 @@ checked at https://sf-giants-depth-chart-production.up.railway.app:
 The hosted mode was also run locally first (`--public` on port 8091 with a public
 `Host` header): page 200, same-origin save 200, cross-site save 400.
 
-## Manual checks before submission
+## Manual browser checks
 
-- Start from the extracted ZIP and open the local address.
+These depend on a real mouse, keyboard and screen, so they are checked by hand:
+
+- Start the app from a fresh copy of the project and open http://127.0.0.1:8000.
 - Drag a player within one position; refresh and confirm the saved order.
 - Add a player using the rank dropdown; confirm the Before labels, End default,
   divider after the last active player (where supported by the browser), and saved rank.
@@ -145,8 +156,7 @@ The hosted mode was also run locally first (`--public` on port 8091 with a publi
 - Check 26/40 headings and inactive-detail typography at a 1366px-wide viewport.
 - Check badge colors, button labels, empty sections and Baseball Savant links.
 - Stop/restart the app and confirm all edits persist.
-- Click **▶ Present**, open the presenter view, and use **Export PDF** once on the
-  computer you will present from.
+- Click **▶ Present**, open the presenter view, and use **Export PDF**.
 
 ## Sample data
 

@@ -4,9 +4,12 @@
 (function (global) {
   'use strict';
 
-  // Title-slide details. Fill these in before presenting; empty fields stay hidden.
+  // Title-slide details: team members with their roles. Empty fields stay hidden.
   const TEAM = {
-    members: [],          // e.g. ['First Last', 'First Last', 'First Last']
+    members: [
+      { name: 'Shirin Alapati', role: 'ER diagram and BCNF, testing, deployment, slides and report' },
+      { name: 'Erickson Ng', role: 'Application: schema, Java server and roster features' }
+    ],
     course: '',           // e.g. 'Database Systems, Fall 2026'
     date: 'December 2026'
   };
@@ -68,12 +71,13 @@
   const code = lines => `<pre class="code">${lines.join('\n')}</pre>`;
   const ARROW = '<svg viewBox="0 0 64 16" aria-hidden="true"><path d="M3 8h58M10 2 3 8l7 6M54 2l7 6-7 6"/></svg>';
 
+  // Each member's name and role, then the course and date. A member may also be a plain name.
   function teamLine() {
-    const parts = [];
-    if (TEAM.members.length) parts.push('Presented by ' + TEAM.members.map(esc).join(', '));
-    if (TEAM.course) parts.push(esc(TEAM.course));
-    if (TEAM.date) parts.push(esc(TEAM.date));
-    return parts.length ? `<p class="team">${parts.join(' <span aria-hidden="true">·</span> ')}</p>` : '';
+    const people = TEAM.members.map(m => typeof m === 'string' ? { name: m, role: '' } : m).filter(m => m && m.name);
+    const team = people.length ? `<ul class="team" aria-label="Team">${people.map(m =>
+      `<li><b>${esc(m.name)}</b>${m.role ? `<span>${esc(m.role)}</span>` : ''}</li>`).join('')}</ul>` : '';
+    const meta = [TEAM.course, TEAM.date].filter(Boolean).map(esc).join(' <span aria-hidden="true">·</span> ');
+    return team + (meta ? `<p class="team-meta">${meta}</p>` : '');
   }
 
   // One ER entity box. Positions are in the diagram's own 1136 x 480 space.
@@ -88,7 +92,7 @@
   // minutes, render(ctx) for the slide body, and speaker notes.
   const SLIDES = [
     {
-      id: 'title', section: 'Introduction', title: 'San Francisco Giants Depth Chart', minutes: 0.5,
+      id: 'title', section: 'Introduction', title: 'San Francisco Giants Depth Chart', minutes: 0.75,
       render: ctx => `
         <div class="title-slide">
           <div class="brand-mark" aria-hidden="true">SF</div>
@@ -107,18 +111,18 @@
         </div>`,
       notes: {
         points: [
-          'Introduce the team and the app in one sentence: a depth-chart and roster planner for the Giants front office.',
-          'Name the three tiers: browser, Java 17 and SQLite, joined by JDBC.',
+          'Introduce both of us: Shirin Alapati (ER diagram and BCNF, testing, deployment, slides and report) and Erickson Ng (the application: schema, Java server and roster features).',
+          'The app in one sentence: a depth-chart and roster planner for the Giants front office, in three tiers (browser, Java 17 and SQLite) joined by JDBC.',
           'The numbers on this slide are read live from the database, not typed in.'
         ],
-        transition: 'First, the problem it solves.',
+        transition: 'First, what the project is and why we picked it.',
         confirm: 'The app is running (sh run.sh) at http://127.0.0.1:8000, so live numbers load.'
       }
     },
     {
-      id: 'problem', section: 'Introduction', title: 'The problem', minutes: 0.75,
+      id: 'problem', section: 'Introduction', title: 'Project overview', minutes: 1,
       render: ctx => `
-        <p class="kicker">The problem</p>
+        <p class="kicker">Introduction · Project overview</p>
         <h2>Who plays next, and who is allowed to?</h2>
         <div class="row">
           <div class="col">
@@ -138,18 +142,25 @@
               <li>Searches a catalog of ${rows(ctx, 'AllPlayers') === null ? '' : fmt(rows(ctx, 'AllPlayers')) + ' '}MLB and MiLB players by name</li>
             </ul>
           </div>
+        </div>
+        <div class="why">
+          <div><h3>Our goal</h3>
+            <p>One place to plan the Giants depth chart and rosters, with MLB roster rules checked on every change.</p></div>
+          <div><h3>Why we chose it</h3>
+            <p>We're Giants fans. We wanted to build a system around our passion for baseball and the SF Giants,
+              and it gave us a chance to organize the Giants depth chart ourselves.</p></div>
         </div>`,
       notes: {
         points: [
-          'A depth chart answers one question: if the starter cannot play, who is next?',
-          'Roster limits (26 active, 40 on the 40-man) and dated injured-list stints decide who is eligible.',
-          'Spreadsheets duplicate names and keep injury flags that go stale; we wanted one source of truth with the rules enforced.'
+          'A depth chart answers one question: if the starter cannot play, who is next? Roster limits (26 active, 40 on the 40-man) and dated injured-list stints decide who is eligible.',
+          'Spreadsheets duplicate names and keep injury flags that go stale. Our goal: one place to plan, with the rules checked on every change.',
+          'Why we chose it: we are Giants fans, we wanted a system tied to our passion for baseball and the Giants, and it let us organize the depth chart ourselves.'
         ],
         transition: 'So who uses it, and how do they get in?'
       }
     },
     {
-      id: 'users', section: 'Users and access', title: 'Users and access', minutes: 0.75,
+      id: 'users', section: 'Users and access', title: 'Users and access', minutes: 0.5,
       render: () => `
         <p class="kicker">Users and access</p>
         <h2>One planner, one computer, no exposed database</h2>
@@ -213,7 +224,7 @@
       }
     },
     {
-      id: 'flows', section: 'Features', title: 'Input, process and output', minutes: 1.25,
+      id: 'flows', section: 'Features', title: 'Input, process and output', minutes: 1,
       render: () => `
         <p class="kicker">Features · Input → process → output</p>
         <h2>What goes in, what runs, what comes out</h2>
@@ -428,7 +439,7 @@
       }
     },
     {
-      id: 'data', section: 'The data', title: 'The data, live from SQLite', minutes: 0.75,
+      id: 'data', section: 'The data', title: 'The data, live from SQLite', minutes: 0.5,
       render: ctx => {
         const names = ['Positions', 'AllPlayers', 'SFGiants', 'SFDepth', 'Inactive'];
         const list = ctx.tables.length ? ctx.tables : names.map(Table => ({ Table }));
@@ -583,42 +594,42 @@
       }
     },
     {
-      id: 'demo', section: 'Demo', title: 'Live demo', minutes: 2,
+      id: 'demo', section: 'Demo', title: 'Live demo', minutes: 3,
       render: ctx => {
-        const full = ctx.roster && ctx.roster.active >= 26;
-        const fullForty = ctx.roster && ctx.roster.counted40 >= 40;
+        const r = ctx.roster;
+        const header = r ? ` The header reads ${r.active}/26 and ${r.counted40}/40.` : '';
         return `
         <p class="kicker">Live demo</p>
-        <h2>Five steps in the running app</h2>
+        <h2>Open, view, add, edit, delete, query</h2>
         <ol class="steps">
-          <li><b>Reorder</b> the left fielders by dragging, then refresh: the order stays.</li>
-          <li><b>Add</b> a catalog player to the 26-man roster: ${full ? `the roster is full (26 / 26${fullForty ? ', 40 / 40' : ''}), so`
-            : 'when the roster is full,'} the app asks for a corresponding move, and a second one if the first frees only one spot.</li>
-          <li><b>Injure</b> a position player: 10-day IL with a start date and a description. The 26-man count
-            drops and the Inactive page lists the stint.</li>
-          <li><b>Edit</b> a jersey number, then clear it: a blank is saved as −1.</li>
-          <li><b>Conflict</b>: reorder one position in two tabs. The second save is refused with a message
-            instead of overwriting.</li>
+          <li><b>Open</b> the app: <code>sh run.sh</code>, then <code>http://127.0.0.1:8000</code>. There is no login, by design.</li>
+          <li><b>View</b> the depth chart and the 26-man, 40-man and Inactive pages, all read with SELECT joins.${header}</li>
+          <li><b>Add</b>: search the full catalog by name and add a player at a position: an INSERT into SFGiants and SFDepth.</li>
+          <li><b>Edit</b>: give that player a jersey number and drag them up one rank, then refresh. Both UPDATEs stay saved.</li>
+          <li><b>Delete</b>: DFA / Trade the same player. The DELETE cascades to SFDepth and the ranks close up.</li>
+          <li><b>Query</b>: run a SELECT from <code>db/sample_queries.sql</code> in sqlite3: who is on an inactive list today.</li>
         </ol>
         <a class="demo-link" href="/" target="_blank" rel="noopener">Open the app ↗</a>`;
       },
       notes: {
         points: [
-          '"Open the app" opens it in a new tab, so the deck keeps its place.',
-          'Run the five steps in order; skip step 5 if time is short.',
-          'Come back to this tab for the wrap-up.'
+          '"Open the app" opens it in a new tab, so the deck keeps its place. About 30 seconds per step.',
+          'Add, edit and delete the same catalog player. "Add New Position" needs no roster spot, so the roster ends where it started.',
+          'For step 6, a terminal is already open in the project folder with the query ready. If time is short, skip the drag in step 4.'
         ],
         transition: 'To wrap up.',
-        confirm: 'Back up db/giants.db first (or run sh run.sh --db with a copy) so demo changes do not stick.'
+        confirm: 'Back up db/giants.db first (or run sh run.sh --db with a copy) so demo changes do not stick, and open a terminal in the project folder.'
       }
     },
     {
-      id: 'wrap', section: 'Wrap-up', title: 'Requirements check', minutes: 0.5,
+      id: 'wrap', section: 'Conclusion', title: 'Summary and next steps', minutes: 0.75,
       render: ctx => {
         const known = value => value !== null && value !== undefined;
         return `
-        <p class="kicker">Wrap-up</p>
-        <h2>Requirements check</h2>
+        <p class="kicker">Conclusion</p>
+        <h2>What we built, and what comes next</h2>
+        <p class="recap">A working three-tier roster planner: a browser page, a Java 17 server and a normalized SQLite
+          database, with full CRUD and MLB roster rules enforced in transactions. Every requirement is met:</p>
         <div class="row reqs">
           <ul class="col">
             ${requirement(true, 'Three tiers: browser, Java 17, SQLite')}
@@ -642,9 +653,9 @@
       },
       notes: {
         points: [
-          'Walk the checklist: each requirement and where it is met. The table, row and NULL checks are live.',
-          'Next steps: accounts and roles, a roster-move history table, hosting with a server database.',
-          'Thank the audience and take questions.'
+          'Summary: a working three-tier roster planner with full CRUD, a BCNF schema and roster rules enforced in transactions.',
+          'Every requirement on the checklist is met; the table, row and NULL checks are read live.',
+          'Next steps: accounts and roles, a roster-move history table, hosting with a server database. Thank the audience and take questions.'
         ],
         transition: ''
       }

@@ -66,7 +66,13 @@ assert(slide('data').includes('40-man picture on 2026-12-02'), 'Roster figure ti
 assert(slide('data').includes('aria-label="40-man picture: 26 Active 26-man, 10 Rest of the 40-man, 4 60-day IL"'), 'Roster figure name');
 assert(slide('data').includes('Active 26-man: 26 of 40 (65%)'), 'Segment tooltip');
 assert(slide('schema').includes('SFDepth.PositionCode → Positions.PositionCode'), 'Live foreign keys');
-assert(slide('demo').includes('the roster is full (26 / 26, 40 / 40)'), 'Demo uses the live roster');
+assert(slide('demo').includes('The header reads 26/26 and 40/40.'), 'Demo uses the live roster');
+assert(!S.slideHtml(S.SLIDES.findIndex(s => s.id === 'demo'), offline).includes('header reads'), 'Demo skips counts offline');
+for (const step of ['Open', 'View', 'Add', 'Edit', 'Delete', 'Query']) {
+  assert(slide('demo').includes(`<b>${step}</b>`), 'Demo step ' + step);
+}
+assert(slide('problem').includes('Why we chose it') && slide('problem').includes('Our goal'), 'Project goal and choice');
+assert(slide('wrap').includes('class="recap"'), 'Summary on the last slide');
 assert(slide('data').includes('counted until Mar 25'), 'Offseason 60-day IL still uses 40-man spots');
 // From Opening Day 2027 the 60-day IL no longer counts toward the 40-man.
 const opening = S.summarize(stats, { Today: '2027-03-25', Players: players });
@@ -79,11 +85,16 @@ const failedWrap = S.slideHtml(S.SLIDES.findIndex(s => s.id === 'wrap'), failing
 assert.strictEqual((failedWrap.match(/req-bad/g) || []).length, 2, 'Too few rows and stored NULLs are flagged');
 console.log('Live numbers, roster figure and requirement checks passed.');
 
-// Team names are optional and escaped; data from the server is escaped too.
-assert(!slide('title').includes('Presented by'), 'Empty team line is hidden');
-S.TEAM.members.push('<b>Ann</b> & Lee');
-assert(slide('title').includes('Presented by &lt;b&gt;Ann&lt;/b&gt; &amp; Lee'), 'Team names escaped');
-S.TEAM.members.length = 0;
+// Team members and roles show on the title slide; names, roles and server data are escaped.
+const team = plain(S.TEAM.members);
+assert(team.length >= 2 && team.every(m => m.name && m.role), 'Team members with roles');
+team.forEach(m => assert(slide('title').includes(`<b>${S.esc(m.name)}</b><span>${S.esc(m.role)}</span>`), 'Title shows ' + m.name));
+const savedTeam = S.TEAM.members.splice(0);
+assert(!slide('title').includes('class="team"'), 'Empty team list is hidden');
+S.TEAM.members.push({ name: '<b>Ann</b> & Lee', role: 'R&D <i>' }, 'Plain Name');
+assert(slide('title').includes('<b>&lt;b&gt;Ann&lt;/b&gt; &amp; Lee</b><span>R&amp;D &lt;i&gt;</span>'), 'Team names and roles escaped');
+assert(slide('title').includes('<li><b>Plain Name</b></li>'), 'A plain name still works');
+S.TEAM.members.splice(0, S.TEAM.members.length, ...savedTeam);
 assert.strictEqual(S.esc(`<a href="x">'&'</a>`), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;');
 const hostile = S.summarize([{ Table: '<img src=x onerror=alert(1)>', Rows: 20, Columns: 1, NotNullColumns: 1,
   NullValues: 0, ForeignKeys: ['<script>alert(1)</script>'] }], null);
@@ -142,7 +153,7 @@ assert.strictEqual(timer.elapsed(), 42000, 'Timer adopts the other window');
 timer.adopt({ nonsense: true });
 assert.strictEqual(timer.elapsed(), 42000, 'Malformed timer messages are ignored');
 const notes = D.notesHtml(0);
-assert(notes.includes('Transition') && notes.includes('Check') && notes.includes('Budget 0:30'), 'Notes markup');
+assert(notes.includes('Transition') && notes.includes('Check') && notes.includes('Budget 0:45'), 'Notes markup');
 console.log('Clock, pace, timer and notes passed.');
 
 // The pages and server are wired together, and print pages are 16:9 with no margins.

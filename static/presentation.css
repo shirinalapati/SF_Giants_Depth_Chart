@@ -110,12 +110,27 @@ ul.ticks li::before { content: "✓"; position: absolute; left: 0; top: 0; color
 /* Title */
 .title-slide { padding-top: 70px; }
 .brand-mark { position: absolute; right: 0; top: 12px; font: 700 64px/1 Georgia, serif; color: var(--accent); }
-.team { margin-top: 20px !important; font-size: 19px !important; color: var(--ink); }
-.stats { display: flex; margin-top: 56px; }
+.team { display: flex; gap: 48px; list-style: none; margin: 26px 0 0; padding: 0; }
+.team li { border-left: 3px solid var(--accent); padding-left: 14px; }
+.team b { display: block; font-size: 21px; }
+.team span { display: block; margin-top: 2px; font-size: 16px; color: var(--muted); }
+.team-meta { margin-top: 14px !important; font-size: 16px !important; color: var(--muted); }
+.stats { display: flex; margin-top: 44px; }
 .stat { padding: 0 34px; border-left: 1px solid #cfd1c6; }
 .stat:first-child { padding-left: 0; border-left: 0; }
 .stat-value { font: 600 44px/1.1 system-ui, -apple-system, sans-serif; letter-spacing: -.5px; }
 .stat-label { margin-top: 6px; font-size: 15px; color: var(--muted); }
+
+/* Project overview: the goal and why we chose the project */
+.why { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.why h3 {
+  font: 700 13px/1.2 system-ui, -apple-system, sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 8px;
+}
+.why p { font-size: 19px; }
 
 /* Grids and cards */
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -273,6 +288,7 @@ ol.steps li { font-size: 21px; margin-bottom: 14px; padding-left: 6px; }
   text-decoration: none;
 }
 .demo-link:hover { background: var(--accent-ink); }
+.recap { margin: -6px 0 22px !important; font-size: 20px !important; max-width: 1060px; }
 .reqs ul { list-style: none; margin: 0; padding: 0; }
 .req { display: flex; gap: 12px; align-items: flex-start; font-size: 19px !important; margin-bottom: 12px; }
 .req-mark {
