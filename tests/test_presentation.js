@@ -62,13 +62,13 @@ const deck = S.printHtml(live);
 assert.strictEqual((deck.match(/<section class="slide /g) || []).length, S.SLIDES.length, 'One section per slide');
 const slide = id => S.slideHtml(S.SLIDES.findIndex(s => s.id === id), live);
 assert(slide('title').includes('8,041') && slide('title').includes('7,869'), 'Title stats');
-assert(slide('data').includes('40-man picture on 2026-12-02'), 'Roster figure title');
+assert(slide('data').includes('40-man picture as of 11/17/2026'), 'Roster figure title');
 assert(slide('data').includes('aria-label="40-man picture: 26 Active 26-man, 10 Rest of the 40-man, 4 60-day IL"'), 'Roster figure name');
 assert(slide('data').includes('Active 26-man: 26 of 40 (65%)'), 'Segment tooltip');
 assert(slide('schema').includes('SFDepth.PositionCode → Positions.PositionCode'), 'Live foreign keys');
 assert(slide('demo').includes('The header reads 26/26 and 40/40.'), 'Demo uses the live roster');
 assert(!S.slideHtml(S.SLIDES.findIndex(s => s.id === 'demo'), offline).includes('header reads'), 'Demo skips counts offline');
-for (const step of ['Open', 'View', 'Add', 'Edit', 'Delete', 'Query']) {
+for (const step of ['DFA and replace', 'Add and rank', 'Resolve both roster limits', 'Add to depth only', 'Read the results']) {
   assert(slide('demo').includes(`<b>${step}</b>`), 'Demo step ' + step);
 }
 assert(slide('problem').includes('Why we chose it') && slide('problem').includes('Our goal'), 'Project goal and choice');

@@ -600,22 +600,21 @@
         const header = r ? ` The header reads ${r.active}/26 and ${r.counted40}/40.` : '';
         return `
         <p class="kicker">Live demo</p>
-        <h2>Open, view, add, edit, delete, query</h2>
+        <h2>Five roster moves, live</h2>
         <ol class="steps">
-          <li><b>Open</b> the app: <code>sh run.sh</code>, then <code>http://127.0.0.1:8000</code>. There is no login, by design.</li>
-          <li><b>View</b> the depth chart and the 26-man, 40-man and Inactive pages, all read with SELECT joins.${header}</li>
-          <li><b>Add</b>: search the full catalog by name and add a player at a position: an INSERT into SFGiants and SFDepth.</li>
-          <li><b>Edit</b>: give that player a jersey number and drag them up one rank, then refresh. Both UPDATEs stay saved.</li>
-          <li><b>Delete</b>: DFA / Trade the same player. The DELETE cascades to SFDepth and the ranks close up.</li>
-          <li><b>Query</b>: run a SELECT from <code>db/sample_queries.sql</code> in sqlite3: who is on an inactive list today.</li>
+          <li><b>DFA and replace</b>: DFA Victor Bericoto and promote Bo Davidson to the 26-man roster.</li>
+          <li><b>Add and rank</b>: add Kenley Jansen at RP #1 on the 26-man roster. Option Carson Seymour.</li>
+          <li><b>Resolve both roster limits</b>: add Brendan Cellucci to the 26-man roster. DFA / Trade Carson Seymour to free a 40-man spot, then option Keaton Winn to free a 26-man spot.</li>
+          <li><b>Add to depth only</b>: add Rowan Wick at RP without placing him on either roster.</li>
+          <li><b>Read the results</b>: show the 26-man, 40-man and Inactive pages.${header}</li>
         </ol>
         <a class="demo-link" href="/" target="_blank" rel="noopener">Open the app ↗</a>`;
       },
       notes: {
         points: [
           '"Open the app" opens it in a new tab, so the deck keeps its place. About 30 seconds per step.',
-          'Add, edit and delete the same catalog player. "Add New Position" needs no roster spot, so the roster ends where it started.',
-          'For step 6, a terminal is already open in the project folder with the query ready. If time is short, skip the drag in step 4.'
+          'Step 3 shows both limits: the 40-man spot comes first, then the 26-man spot.',
+          'Step 4 uses "Add New Position", which needs no roster spot. If time is short, skip step 4.'
         ],
         transition: 'To wrap up.',
         confirm: 'Back up db/giants.db first (or run sh run.sh --db with a copy) so demo changes do not stick, and open a terminal in the project folder.'
@@ -685,7 +684,7 @@
   // with a legend and a small table so no value depends on color alone.
   function rosterFigure(ctx) {
     const r = ctx.roster;
-    const title = `<h3 class="fig-title">40-man picture${ctx.today ? ` on ${esc(ctx.today)}` : ''}</h3>`;
+    const title = '<h3 class="fig-title">40-man picture as of 11/17/2026</h3>';
     if (!r) return `<div class="roster-figure">${title}<p class="offline">Start the app to draw the roster.</p></div>`;
     const parts = [
       { key: 's1', name: 'Active 26-man', value: r.active },
