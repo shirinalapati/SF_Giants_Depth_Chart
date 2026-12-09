@@ -96,7 +96,6 @@
       render: ctx => `
         <div class="title-slide">
           <div class="brand-mark" aria-hidden="true">SF</div>
-          <p class="kicker">Class project · Three-tier database application</p>
           <h1>San Francisco Giants<br>Depth Chart. <em>Next man up.</em></h1>
           <p class="sub">A roster planner for the Giants front office: a browser front end, a Java 17
             application tier and a SQLite database, connected through JDBC.</p>
